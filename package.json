@@ -1,0 +1,17 @@
+{
+  "name": "monority-type-foundation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:fonts": "node font/scripts/build-pilot.mjs",
+    "check": "node font/scripts/check-fonts.mjs",
+    "proof": "node font/scripts/generate-proofing.mjs",
+    "build": "pnpm check && pnpm build:fonts && pnpm proof",
+    "serve": "node font/scripts/serve-proofing.mjs"
+  },
+  "dependencies": {
+    "opentype.js": "^2.0.0",
+    "wawoff2": "^2.0.1"
+  }
+}
