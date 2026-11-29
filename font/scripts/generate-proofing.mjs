@@ -1,26 +1,30 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { GEIST_WEIGHTS } from '../sources/monority-geist.mjs'
+import { MONOLITHY_POLES, MONOLITHY_WEIGHT_STEPS } from '../sources/monolithy.mjs'
 
 const proofingDir = resolve(process.cwd(), 'font/proofing')
 mkdirSync(proofingDir, { recursive: true })
 
-const fontFacesCss = GEIST_WEIGHTS.map(
-    (w) => `
+const fontFacesCss = Object.values(MONOLITHY_POLES)
+    .flatMap((pole) =>
+        MONOLITHY_WEIGHT_STEPS.map(
+            (w) => `
     @font-face {
-      font-family: 'MonorityGeistFamily';
-      src: url('../build/${w.slug}.woff2') format('woff2');
+      font-family: '${pole.familyName}';
+      src: url('../build/${pole.slugPrefix}-${w.styleName}.woff2') format('woff2');
       font-weight: ${w.weight};
       font-style: normal;
       font-display: swap;
     }`
-).join('\n')
+        )
+    )
+    .join('\n')
 
 const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 const LOWER = 'abcdefghijklmnopqrstuvwxyz'.split('')
 const DIGITS = '0123456789'.split('')
-const PUNCT = ['.', ',', ':', ';', '!', '?', '-', '–', '—', '_', '/', '&', '@', "'", '"', '(', ')', '+', '=', '%', '€']
-const ACCENTS = 'àâäéèêëîïôöùûüçÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ'.split('')
+const PUNCT = ['.', ',', ':', ';', '!', '?', '-', '–', '—', '_', '/', '&', '@', "'", '"', '«', '»', '’', '…', '°', '(', ')', '+', '=', '%', '€']
+const ACCENTS = 'àâäéèêëîïôöùûüçœÀÂÄÉÈÊËÎÏÔÖÙÛÜÇŒ'.split('')
 
 const esc = (s) =>
     s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -33,7 +37,7 @@ const html = `<!doctype html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MONORITY GEIST — Famille Multi-Graisses (300 → 700)</title>
+  <title>MONOLITHY — Section (Calm 10° / Severe 22° · 300 → 700)</title>
   <style>
 ${fontFacesCss}
     :root {
@@ -60,238 +64,151 @@ ${fontFacesCss}
       margin: 0;
       background: var(--bg);
       color: var(--fg);
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: 'Monolithy', system-ui, sans-serif;
       line-height: 1.5;
       padding: 2rem;
-    }
-    .geist {
-      font-family: 'MonorityGeistFamily', sans-serif;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      text-rendering: geometricPrecision;
     }
+    .calm { font-family: 'Monolithy', sans-serif; text-rendering: geometricPrecision; }
+    .severe { font-family: 'Monolithy Display', sans-serif; text-rendering: geometricPrecision; }
     header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 2rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 1rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem;
     }
-    .kicker {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--signal);
-      font-weight: 600;
-    }
-    h1 { margin: 0.2rem 0 0; font-size: 1.65rem; }
+    .kicker { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--signal); font-weight: 600; }
+    h1 { margin: 0.2rem 0 0; font-size: 2rem; letter-spacing: -0.02em; }
     .sub { color: var(--grey); font-size: 0.86rem; margin: 0.25rem 0 0; }
-    .controls { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+    .controls { display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap; }
     input[type="text"] {
-      background: var(--panel);
-      color: var(--fg);
-      border: 1px solid var(--border);
-      padding: 0.5rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.875rem;
-      min-width: 280px;
+      background: var(--panel); color: var(--fg); border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.875rem; min-width: 260px; font-family: inherit;
     }
-    button {
-      background: var(--panel);
-      color: var(--fg);
-      border: 1px solid var(--border);
-      padding: 0.5rem 0.875rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.8125rem;
+    button, a.btn {
+      background: var(--panel); color: var(--fg); border: 1px solid var(--border);
+      padding: 0.5rem 0.875rem; border-radius: 6px; cursor: pointer; font-size: 0.8125rem;
+      text-decoration: none; font-family: inherit;
     }
-    button:hover { border-color: var(--signal); color: var(--signal); }
+    button:hover, a.btn:hover { border-color: var(--signal); color: var(--signal); }
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.35rem;
-      margin-bottom: 1.5rem;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.35rem 1.5rem; margin-bottom: 1.5rem;
     }
     .card h2 {
-      margin: 0 0 0.85rem;
-      font-size: 0.95rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: var(--signal);
+      margin: 0 0 1rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--signal);
+      display: flex; justify-content: space-between; align-items: center;
     }
-    .tag { font-size: 0.75rem; color: var(--grey); font-weight: 400; }
-
-    .weight-row {
-      display: grid;
-      grid-template-columns: 200px 1fr;
-      align-items: baseline;
-      gap: 1rem;
-      border-bottom: 1px dashed var(--border);
-      padding: 0.75rem 0;
+    .card h2 span { color: var(--grey); text-transform: none; letter-spacing: 0; font-weight: 400; }
+    .hero-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 960px) { .hero-pair { grid-template-columns: 1fr; } }
+    .pole-box {
+      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem;
     }
-    .weight-row:last-child { border-bottom: none; }
-    .weight-meta strong { display: block; font-size: 0.85rem; color: var(--signal); }
-    .weight-meta span { font-family: monospace; font-size: 0.72rem; color: var(--grey); }
-    .weight-sample { font-size: 2.15rem; line-height: 1.15; word-break: break-word; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem; }
-    .ui-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 0.75rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 0.9rem;
+    .pole-tag { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--grey); margin-bottom: 0.5rem; }
+    .big-word { font-size: 4.5rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; margin: 0.25rem 0; }
+    .med-word { font-size: 1.85rem; font-weight: 400; color: var(--grey); margin: 0.25rem 0 0.75rem; }
+    .pilot-strip { font-size: 2.35rem; font-weight: 700; letter-spacing: 0.04em; border-top: 1px solid var(--border); padding-top: 0.75rem; }
+    .scale-row {
+      display: grid; grid-template-columns: 160px 1fr 1fr; gap: 1rem; align-items: baseline;
+      padding: 0.65rem 0; border-bottom: 1px solid var(--border);
     }
-    .ui-links { display: flex; gap: 1rem; color: var(--grey); font-size: 0.9rem; }
-    .ui-row { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; margin-top: 0.85rem; }
-    .ui-btn { background: var(--signal); color: #fff; padding: 0.45rem 0.95rem; border-radius: 6px; font-size: 0.92rem; }
-    .ui-chip { border: 1px solid var(--border); padding: 0.28rem 0.7rem; border-radius: 999px; font-size: 0.84rem; }
-
-    .glyph-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-      gap: 0.45rem;
-      margin-top: 0.75rem;
-    }
+    .scale-row:last-child { border-bottom: 0; }
+    .scale-meta { font-size: 0.76rem; color: var(--grey); }
+    .scale-meta strong { color: var(--signal); display: block; }
+    .scale-sample { font-size: 1.9rem; line-height: 1.15; }
+    .editorial-grid { display: grid; gap: 1rem; }
+    .ed-box { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; }
+    .ed-label { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--signal); margin-bottom: 0.45rem; }
+    .glyph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 0.4rem; }
     .glyph-cell {
-      position: relative;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      height: 60px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.9rem;
+      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 6px;
+      height: 54px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.55rem; position: relative;
     }
     .glyph-cell::after {
-      content: attr(data-char);
-      position: absolute;
-      bottom: 2px;
-      right: 4px;
-      font-family: monospace;
-      font-size: 0.6rem;
-      color: var(--grey);
-    }
-    @media (max-width: 720px) {
-      .weight-row { grid-template-columns: 1fr; }
+      content: attr(data-char); position: absolute; bottom: 2px; right: 4px;
+      font-family: system-ui, sans-serif; font-size: 0.56rem; color: var(--grey);
     }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <div class="kicker">MONORITY TYPE — PHASE 3 FAMILLE MULTI-GRAISSES</div>
-      <h1 class="geist" style="font-weight:700">Monority Geist (300 → 700)</h1>
-      <p class="sub">5 graisses compilées (Light, Regular, Medium, SemiBold, Bold) · 115 glyphes chacune · bundle CSS prêt</p>
+      <div class="kicker">MONOLITHY · PHASE 1 · CONCEPT « SECTION »</div>
+      <h1 class="severe">MONOLITHY (Calm 10° / Severe 22°)</h1>
+      <p class="sub">4 masters + 6 instances interpolées (300 → 700) · 122 glyphes par instance · 1 220 glyphes validés</p>
     </div>
     <div class="controls">
-      <input id="liveText" type="text" value="sagesse gestion — Systèmes 2026" aria-label="Texte comparatif" />
-      <button type="button" onclick="const h=document.documentElement;h.dataset.surface=h.dataset.surface==='ink'?'paper':'ink'">
-        Basculer Ink / Paper
-      </button>
+      <input id="liveText" type="text" value="MONOLITHY — Architecture &amp; Systèmes 2026" />
+      <a class="btn" href="./p0.html">Voir planche P0</a>
+      <button onclick="document.documentElement.dataset.surface = document.documentElement.dataset.surface === 'ink' ? 'paper' : 'ink'">Basculer Ink / Paper</button>
     </div>
   </header>
 
   <section class="card">
-    <h2>Échelle des 5 graisses <span class="tag">Light 300 · Regular 400 · Medium 500 · SemiBold 600 · Bold 700</span></h2>
-    ${GEIST_WEIGHTS.map(
-        (w) => `
-    <div class="weight-row">
-      <div class="weight-meta">
-        <strong>${w.styleName} (${w.weight})</strong>
-        <span>stem ${w.stem}/${w.hBar} · cap ${w.capStem}/${w.capBar}</span>
+    <h2>Duo Axe Cut : Calm (texte / UI) vs Severe (display / marque) <span>10° vs 22° · entailles fines H R e G 0</span></h2>
+    <div class="hero-pair">
+      <div class="pole-box calm">
+        <div class="pole-tag">Monolithy · Calm (10° · squircle 0.71 · texte &amp; UI)</div>
+        <div class="big-word">MONOLITHY</div>
+        <div class="med-word">MONORITY · Section 2026</div>
+        <div class="pilot-strip">H O n o a e s R G M 1 7 &amp; @</div>
       </div>
-      <div class="geist weight-sample live-target" style="font-weight:${w.weight}">sagesse gestion — Systèmes 2026</div>
+      <div class="pole-box severe">
+        <div class="pole-tag">Monolithy Display · Severe (22° · squircle 0.77 · entailles fines)</div>
+        <div class="big-word">MONOLITHY</div>
+        <div class="med-word">MONORITY · Section 2026</div>
+        <div class="pilot-strip">H O n o a e s R G M 1 7 &amp; @</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Échelle 300 → 700 (Calm à gauche · Severe à droite) <span>Interpolation linéaire 4 masters</span></h2>
+    ${MONOLITHY_WEIGHT_STEPS.map(
+        (w) => `
+    <div class="scale-row">
+      <div class="scale-meta"><strong>${w.styleName} (${w.weight})</strong>${w.t !== undefined ? `interpolée t=${w.t}` : 'master'}</div>
+      <div class="scale-sample calm live-bind" style="font-weight:${w.weight}">MONOLITHY — Architecture &amp; Systèmes 2026</div>
+      <div class="scale-sample severe live-bind" style="font-weight:${w.weight}">MONOLITHY — Architecture &amp; Systèmes 2026</div>
     </div>`
     ).join('')}
   </section>
 
-  <section class="grid-2">
-    <div class="card geist">
-      <h2>Hiérarchie UI réelle <span class="tag">700 / 600 / 500 / 400 / 300</span></h2>
-      <div class="ui-nav">
-        <span style="font-weight:700;font-size:1.05rem">monority.dev</span>
-        <span class="ui-links" style="font-weight:500"><span>Docs</span><span>SDK</span><span>API</span></span>
+  <section class="card">
+    <h2>Textes longs en situation (Calm 14/16px · Severe Display 22px) <span>Accents FR complets + « » œ + chiffres 0–9</span></h2>
+    <div class="editorial-grid">
+      <div class="ed-box calm" style="font-size:16px;font-weight:400;">
+        <div class="ed-label">01 · Texte courant · Monolithy Calm (Regular 400 · 16px)</div>
+        À l’ère où chaque interface exige précision et caractère, Monolithy réunit la rigueur architecturale et le confort de lecture. Les 1 220 glyphes — répartis sur 2 pôles (Calm 10° et Severe 22°) et 5 graisses (300 à 700) — assurent une cohérence totale sur écran : é, è, ê, ë, à, â, ä, î, ï, ô, ö, ù, û, ü, ç, œ et À, Â, Ä, É, È, Ê, Ë, Î, Ï, Ô, Ö, Ù, Û, Ü, Ç, Œ. À 49 € ou 98,75 %, chaque courbe reste nette après 1420 itérations.
       </div>
-      <div style="font-size:2rem;line-height:1.12;font-weight:700">Architecture Typographique</div>
-      <p style="font-size:0.98rem;line-height:1.55;margin:0.6rem 0 0;font-weight:400">
-        La combinaison de graisses 300 à 700 structure instantanément les titres, boutons d'action,
-        labels techniques et paragraphes en français.
-      </p>
-      <div class="ui-row">
-        <span class="ui-btn" style="font-weight:600">Déployer v3.0</span>
-        <span class="ui-chip" style="font-weight:500">5 graisses</span>
-        <span class="ui-chip" style="font-weight:300">99.8% uptime</span>
+      <div class="ed-box calm" style="font-size:14px;font-weight:400;">
+        <div class="ed-label">02 · Interface &amp; données · Monolithy Calm (14px)</div>
+        <strong>Résumé d’audit (01–30/11/2026)</strong> : latence 12 ms — débit 3456 req/s — disponibilité 99,96 % (+4,7 % vs 2025). Paires critiques : Il1| · 0O · rn/m · cl/d · nnonnoo HHOHHOO · @monority &amp; Cie (18°).
       </div>
-    </div>
-
-    <div class="card geist">
-      <h2>Zoom 88px — Bold (700) vs Light (300)</h2>
-      <div style="font-size:4.2rem;line-height:1.15;font-weight:700;letter-spacing:0.04em">a c g n s 0 2 5 8</div>
-      <div style="font-size:4.2rem;line-height:1.15;font-weight:300;letter-spacing:0.04em;margin-top:0.5rem">a c g n s 0 2 5 8</div>
-      <div style="font-size:1.35rem;line-height:1.4;font-weight:400;margin-top:0.85rem;color:var(--grey)">
-        nnonnoo HHOHHOO 0123456789
+      <div class="ed-box severe" style="font-size:22px;font-weight:700;">
+        <div class="ed-label">03 · Manifeste Display · Monolithy Display Severe (Bold 700 · 22px)</div>
+        Édition 2026 — Architecture &amp; Systèmes Numériques : « À cœur vaillant, chaque détail compte — 0123456789, Ça &amp; là, Noël, Mais, Où, Âge, Être, Sûr ! »
       </div>
     </div>
   </section>
 
   <section class="card">
-    <h2>Textes longs en situation (accents français complets + chiffres 0–9) <span class="tag">14px · 16px · 20px · graisses 300 → 700</span></h2>
-    <div style="display:grid;gap:1.25rem;margin-top:0.5rem;">
-      <article class="geist" style="border:1px solid var(--border);border-radius:8px;padding:1.1rem;background:var(--panel-alt);">
-        <div style="font-family:monospace;font-size:0.72rem;color:var(--signal);margin-bottom:0.45rem;">01 · ÉDITORIAL &amp; DESIGN (REGULAR 400 · 16PX)</div>
-        <p style="margin:0;font-size:1rem;line-height:1.65;font-weight:400;">
-          À l'ère où chaque interface exige précision et caractère, Monority Geist réunit la rigueur géométrique et le confort de lecture.
-          Dès l'aube de la phase 3 (2026), les 575 glyphes répartis sur 5 graisses — Light 300 à Bold 700 — assurent une cohérence totale
-          sur écran : é, è, ê, ë, à, â, ä, î, ï, ô, ö, ù, û, ü, ç, ainsi que les capitales accentuées À, Â, Ä, É, È, Ê, Ë, Î, Ï, Ô, Ö, Ù, Û, Ü et Ç.
-          À 49 € l'édition studio ou à 98,75 % de couverture latine française, chaque courbe reste nette même après 1420 itérations.
-        </p>
-      </article>
-
-      <article class="geist" style="border:1px solid var(--border);border-radius:8px;padding:1.1rem;background:var(--panel-alt);">
-        <div style="font-family:monospace;font-size:0.72rem;color:var(--signal);margin-bottom:0.45rem;">02 · RAPPORT TECHNIQUE &amp; CHIFFRES (LIGHT 300 / MEDIUM 500 · 14PX)</div>
-        <p style="margin:0;font-size:0.875rem;line-height:1.65;font-weight:400;">
-          <strong style="font-weight:500;">Résumé d'audit (01–28/11/2026) :</strong>
-          sur 1000 unités UPM (ascendant 870, descendant -220, x-height 545), les tests automatisés valident 100 % des 115 glyphes par graisse.
-          <span style="font-weight:300;">Latence moyenne : 12 ms — débit : 3456 req/s — disponibilité : 99,85 % (+4,7 % vs 2025).</span>
-          Les paires critiques (fa, fo, va, vo, ta, te, to, AV, TA, VA) et les symboles techniques (Il1, O0, 12+34=46, @monority &amp; Cie)
-          gardent un gris typographique régulier à 14px, sur fond sombre (#090909) comme sur papier (#F2F0EA).
-        </p>
-      </article>
-
-      <article class="geist" style="border:1px solid var(--border);border-radius:8px;padding:1.1rem;background:var(--panel-alt);">
-        <div style="font-family:monospace;font-size:0.72rem;color:var(--signal);margin-bottom:0.45rem;">03 · MANIFESTE DISPLAY (SEMIBOLD 600 / BOLD 700 · 20PX)</div>
-        <p style="margin:0;font-size:1.25rem;line-height:1.5;font-weight:600;">
-          Édition 2026 — Architecture &amp; Systèmes Numériques :
-          <span style="font-weight:700;">« À cœur vaillant, chaque détail compte — 0123456789, Çà &amp; là, Noël, Maïs, Où, Âge, Être, Sûr ! »</span>
-          Déployée en WOFF2 (5,5 Ko par graisse) pour des interfaces rapides, sobres et lisibles à 100 %.
-        </p>
-      </article>
+    <h2>Inventaire complet — Monolithy Display Bold (700 · 122 glyphes) <span>A–Z · a–z · 0–9 · ponctuation · accents FR</span></h2>
+    <div class="glyph-grid severe" style="font-weight:700;">
+      ${renderCells([...UPPER, ...LOWER, ...DIGITS, ...PUNCT, ...ACCENTS])}
     </div>
-  </section>
-
-  <section class="card">
-    <h2>Inventaire complet (Regular 400 · 115 glyphes)</h2>
-    <div class="glyph-grid geist" style="font-weight:400">${renderCells([...UPPER, ...LOWER, ...DIGITS, ...PUNCT, ...ACCENTS])}</div>
   </section>
 
   <script>
     const input = document.getElementById('liveText');
-    const targets = document.querySelectorAll('.live-target');
+    const targets = document.querySelectorAll('.live-bind');
     input.addEventListener('input', () => {
-      const val = input.value || 'sagesse gestion — Systèmes 2026';
-      for (const el of targets) el.textContent = val;
+      const val = input.value || 'MONOLITHY — Architecture & Systèmes 2026';
+      targets.forEach((el) => { el.textContent = val; });
     });
   </script>
 </body>
-</html>
-`
+</html>`
 
 writeFileSync(resolve(proofingDir, 'index.html'), html, 'utf8')
-console.log('[proof] Specimen multi-graisses généré -> font/proofing/index.html')
+console.log('[proof] Specimen Monolithy généré -> font/proofing/index.html')

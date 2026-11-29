@@ -3,65 +3,71 @@ import { resolve } from 'node:path'
 import opentype from 'opentype.js'
 import wawoff2 from 'wawoff2'
 import { interpolateGlyphs } from '../sources/interpolate.mjs'
-import { GEIST_MASTERS, GEIST_WEIGHTS, getMonorityGeistGlyphs } from '../sources/monority-geist.mjs'
+import {
+    getMonolithyGlyphs,
+    MONOLITHY_MASTERS,
+    MONOLITHY_POLES,
+    MONOLITHY_WEIGHT_STEPS,
+} from '../sources/monolithy.mjs'
 
 const buildDir = resolve(process.cwd(), 'font/build')
 const releaseDir = resolve(process.cwd(), 'font/release')
 mkdirSync(buildDir, { recursive: true })
 mkdirSync(releaseDir, { recursive: true })
 
-// Génération des 2 masters (Light 300 & Bold 700), puis interpolation stricte des graisses intermédiaires
-const lightGlyphs = getMonorityGeistGlyphs(GEIST_MASTERS.light)
-const boldGlyphs = getMonorityGeistGlyphs(GEIST_MASTERS.bold)
+const cssBlocks = []
 
-async function compileWeight(cfg, glyphs) {
+async function compileInstance(pole, step, glyphs) {
+    const slug = `${pole.slugPrefix}-${step.styleName}`
     const font = new opentype.Font({
-        familyName: cfg.familyName,
-        styleName: cfg.styleName,
-        unitsPerEm: cfg.unitsPerEm,
-        ascender: cfg.ascender,
-        descender: cfg.descender,
+        familyName: pole.familyName,
+        styleName: step.styleName,
+        unitsPerEm: MONOLITHY_MASTERS.light.unitsPerEm,
+        ascender: MONOLITHY_MASTERS.light.ascender,
+        descender: MONOLITHY_MASTERS.light.descender,
         glyphs,
     })
 
     if (font.tables?.os2) {
-        font.tables.os2.usWeightClass = cfg.weight
+        font.tables.os2.usWeightClass = step.weight
     }
 
-    const arrayBuffer = font.toArrayBuffer()
-    const ttfBuffer = Buffer.from(arrayBuffer)
+    const ttfBuffer = Buffer.from(font.toArrayBuffer())
     const woff2Bytes = await wawoff2.compress(ttfBuffer)
 
-    writeFileSync(resolve(buildDir, `${cfg.slug}.ttf`), ttfBuffer)
-    writeFileSync(resolve(buildDir, `${cfg.slug}.woff2`), woff2Bytes)
-    writeFileSync(resolve(releaseDir, `${cfg.slug}.woff2`), woff2Bytes)
+    writeFileSync(resolve(buildDir, `${slug}.ttf`), ttfBuffer)
+    writeFileSync(resolve(buildDir, `${slug}.woff2`), woff2Bytes)
+    writeFileSync(resolve(releaseDir, `${slug}.woff2`), woff2Bytes)
 
-    const mode = cfg.t !== undefined ? `interpolée t=${cfg.t}` : 'master'
-    console.log(
-        `[build] ${cfg.familyName} ${cfg.styleName} (${cfg.weight}, ${mode}) -> ${glyphs.length} glyphes | TTF ${(ttfBuffer.length / 1024).toFixed(1)} Ko | WOFF2 ${(woff2Bytes.length / 1024).toFixed(1)} Ko`
-    )
-}
-
-for (const cfg of GEIST_WEIGHTS) {
-    const glyphs =
-        cfg.weight === 300
-            ? lightGlyphs
-            : cfg.weight === 700
-              ? boldGlyphs
-              : interpolateGlyphs(lightGlyphs, boldGlyphs, cfg.t)
-    await compileWeight(cfg, glyphs)
-}
-
-const css = GEIST_WEIGHTS.map(
-    (w) => `@font-face {
-  font-family: '${w.familyName}';
-  src: url('./${w.slug}.woff2') format('woff2');
-  font-weight: ${w.weight};
+    cssBlocks.push(`@font-face {
+  font-family: '${pole.familyName}';
+  src: url('./${slug}.woff2') format('woff2');
+  font-weight: ${step.weight};
   font-style: normal;
   font-display: swap;
 }
-`
-).join('\n')
+`)
 
-writeFileSync(resolve(releaseDir, 'monority-geist.css'), css, 'utf8')
-console.log('[release] Bundle CSS généré -> font/release/monority-geist.css')
+    const mode = step.t !== undefined ? `interpolée t=${step.t}` : 'master'
+    console.log(
+        `[build] ${pole.familyName} ${step.styleName} (${step.weight}, ${mode}) -> ${glyphs.length} glyphes | TTF ${(ttfBuffer.length / 1024).toFixed(1)} Ko | WOFF2 ${(woff2Bytes.length / 1024).toFixed(1)} Ko`
+    )
+}
+
+for (const pole of Object.values(MONOLITHY_POLES)) {
+    const lightGlyphs = getMonolithyGlyphs(MONOLITHY_MASTERS.light, pole)
+    const boldGlyphs = getMonolithyGlyphs(MONOLITHY_MASTERS.bold, pole)
+
+    for (const step of MONOLITHY_WEIGHT_STEPS) {
+        const glyphs =
+            step.weight === 300
+                ? lightGlyphs
+                : step.weight === 700
+                  ? boldGlyphs
+                  : interpolateGlyphs(lightGlyphs, boldGlyphs, step.t)
+        await compileInstance(pole, step, glyphs)
+    }
+}
+
+writeFileSync(resolve(releaseDir, 'monolithy.css'), cssBlocks.join('\n'), 'utf8')
+console.log('[release] Bundle CSS généré -> font/release/monolithy.css')
