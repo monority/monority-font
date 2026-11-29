@@ -103,7 +103,8 @@ export function getMonorityGeistGlyphs(cfg = GEIST_CONFIG) {
     const drawArch = (p, xL, r, hasAsc = false) => {
         const xIn = xL + S
         const top = X + OV
-        const inkTrap = Math.round(S * 0.14)
+        const inkTrap = Math.round(S * 0.28)
+        const trapX = xIn - Math.round(S * 0.12)
         const yTurn = Math.round(X * 0.62)
         const joinY = Math.round(X * 0.72) - inkTrap
         const peak = Math.round(xIn + (r - xIn) * 0.52)
@@ -113,8 +114,9 @@ export function getMonorityGeistGlyphs(cfg = GEIST_CONFIG) {
 
         p.moveTo(xL, hasAsc ? asc : X)
         p.lineTo(xIn, hasAsc ? asc : X)
-        p.lineTo(xIn, joinY)
-        p.curveTo(xIn, joinY + (top - joinY) * T, peak - (peak - xIn) * T, top, peak, top)
+        p.lineTo(xIn, joinY + 18)
+        p.lineTo(trapX, joinY)
+        p.curveTo(trapX, joinY + (top - joinY) * T, peak - (peak - xIn) * T, top, peak, top)
         p.curveTo(peak + (r - peak) * T, top, r, yTurn + kY, r, yTurn)
         p.lineTo(r, 0)
         p.lineTo(r - S, 0)
@@ -294,13 +296,13 @@ export function getMonorityGeistGlyphs(cfg = GEIST_CONFIG) {
         const top = asc + 10
         const barR = 312
         p.moveTo(266, top)
-        p.lineTo(314, top)
-        p.lineTo(314, top - 70)
+        p.lineTo(316, top)
+        p.lineTo(302, top - 70)
         p.lineTo(xR + 28, top - 70)
         p.curveTo(xR + 8, top - 70, xR, top - 90, xR, top - 138)
         p.lineTo(xR, X)
-        p.lineTo(barR - 6, X)
-        p.lineTo(barR - 6, X - H)
+        p.lineTo(barR - 4, X)
+        p.lineTo(barR - 16, X - H)
         p.lineTo(xR, X - H)
         p.lineTo(xR, 0)
         p.lineTo(xL, 0)
@@ -477,12 +479,13 @@ export function getMonorityGeistGlyphs(cfg = GEIST_CONFIG) {
         const r = 342
         const top = X + OV
         const archW = r - xIn
+        const cut = 16
         p.moveTo(xL, X)
         p.lineTo(xIn, X)
         p.lineTo(xIn, Math.round(X * 0.72))
         p.curveTo(xIn, top - 16, xIn + archW * 0.45, top, r - 22, top)
         p.curveTo(r - 12, top, r - 4, top - 4, r, top - 10)
-        p.lineTo(r, top - H - 12)
+        p.lineTo(r - cut, top - H - 14)
         p.curveTo(r - 18, top - H - 2, r - 28, top - H, r - 38, top - H)
         p.curveTo(xIn + archW * 0.35, top - H, xIn, Math.round(X * 0.65), xIn, Math.round(X * 0.58))
         p.lineTo(xIn, 0)
@@ -524,16 +527,17 @@ export function getMonorityGeistGlyphs(cfg = GEIST_CONFIG) {
         const xR = xL + S
         const top = C - 52
         const barR = 334
-        p.moveTo(xL, top)
+        const topCut = Math.round(S * 0.28)
+        p.moveTo(xL, top - topCut)
         p.lineTo(xR, top)
         p.lineTo(xR, X)
         p.lineTo(barR, X)
-        p.lineTo(barR, X - H)
+        p.lineTo(barR - 12, X - H)
         p.lineTo(xR, X - H)
         p.lineTo(xR, 128)
         p.curveTo(xR, 76, xR + 28, 66, barR - 14, 66)
-        p.lineTo(barR + 6, 66)
-        p.lineTo(barR + 6, -10)
+        p.lineTo(barR + 8, 66)
+        p.lineTo(barR - 6, -10)
         p.curveTo(barR - 38, -14, xR + 28, -14, xR + 12, -14)
         p.curveTo(xL + 22, -14, xL, 35, xL, 125)
         p.lineTo(xL, X - H)
@@ -725,13 +729,14 @@ export function getMonorityGeistGlyphs(cfg = GEIST_CONFIG) {
         const cx = 370
         const top = C + OV
         const bot = -OV
+        const cut = 20
         p.moveTo(cx, top)
         p.curveTo(524, top, 606, C - 82, 618, C - 200)
-        p.lineTo(526, C - 200)
+        p.lineTo(526, C - 200 - cut)
         p.curveTo(512, C - 122, 460, top - CH, cx, top - CH)
         p.curveTo(228, top - CH, 154, C - 155, 154, C / 2)
         p.curveTo(154, 155, 228, bot + CH, cx, bot + CH)
-        p.curveTo(462, bot + CH, 514, 122, 528, 200)
+        p.curveTo(462, bot + CH, 514, 122, 528, 200 + cut)
         p.lineTo(620, 200)
         p.curveTo(608, 82, 524, bot, cx, bot)
         p.curveTo(170, bot, 62, 148, 62, C / 2)
@@ -806,13 +811,13 @@ export function getMonorityGeistGlyphs(cfg = GEIST_CONFIG) {
         const barY = Math.round(C * 0.44)
         p.moveTo(cx, top)
         p.curveTo(538, top, 636, C - 108, 658, C - 216)
-        p.lineTo(568, C - 216)
+        p.lineTo(568, C - 234)
         p.curveTo(544, C - 138, 476, top - CH, cx, top - CH)
         p.curveTo(226, top - CH, 152, C - 165, 152, C / 2)
         p.curveTo(152, 165, 226, bot + CH, cx, bot + CH)
         p.curveTo(500, bot + CH, 576, 135, 582, barY - CH)
-        p.lineTo(392, barY - CH)
-        p.lineTo(392, barY)
+        p.lineTo(382, barY - CH)
+        p.lineTo(398, barY)
         p.lineTo(668, barY)
         p.lineTo(668, 0)
         p.lineTo(598, 0)
@@ -988,13 +993,14 @@ export function getMonorityGeistGlyphs(cfg = GEIST_CONFIG) {
         const xIn = xL + CS
         const bowlBot = Math.round(C * 0.44)
         const r = 550
+        const sw = diagW(580 - 336, bowlBot, CS * 0.96)
         p.moveTo(xL, C)
         p.lineTo(350, C)
         p.curveTo(494, C, r, C - 76, r, Math.round((C + bowlBot) / 2))
-        p.curveTo(r, bowlBot + 62, 498, bowlBot + 10, 418, bowlBot + 2)
-        p.lineTo(590, 0)
-        p.lineTo(488, 0)
-        p.lineTo(330, bowlBot)
+        p.curveTo(r, bowlBot + 62, 498, bowlBot + 10, 422, bowlBot + 4)
+        p.curveTo(486, bowlBot - 16, 542, bowlBot * 0.56, 586, 0)
+        p.lineTo(586 - sw, 0)
+        p.curveTo(448, bowlBot * 0.52, 396, bowlBot - 12, 336, bowlBot)
         p.lineTo(xIn, bowlBot)
         p.lineTo(xIn, 0)
         p.lineTo(xL, 0)
@@ -1314,13 +1320,13 @@ export function getMonorityGeistGlyphs(cfg = GEIST_CONFIG) {
         const barEnd = 522
         const sw = diagW(barEnd - 154, C, CS * 0.96)
         poly(p, [
-            [66, C],
+            [78, C],
             [barEnd, C],
             [barEnd, C - CH],
             [154 + sw, 0],
             [154, 0],
             [barEnd - sw, C - CH],
-            [66, C - CH],
+            [62, C - CH],
         ])
     })
     add('eight', 56, 580, (p) => {
