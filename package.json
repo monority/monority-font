@@ -6,6 +6,6 @@
   "scripts": {
     "build": "bash font/scripts/build.sh",
     "qa": "bash font/scripts/qa.sh",
-    "fontra": "fontra --host 0.0.0.0 --http-port 3000 filesystem font/sources"
+    "fontra": "fontra --host 0.0.0.0 --http-port 5175 filesystem font/sources"
   }
 }

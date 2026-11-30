@@ -59,7 +59,7 @@ def fit_smooth_cubics_to_pts(pts):
     return out
 
 
-def stroke_spine_ccw(segs, half_width_fn, steps=6):
+def stroke_spine_ccw(segs, half_width_fn, steps=6, flat_ends=False):
     """Expansions de trait exacte le long d'une épine cubique -> contour fermé CCW en cubiques lisses."""
     left_pts, right_pts = [], []
     for s_idx, (p0, p1, p2, p3) in enumerate(segs):
@@ -72,6 +72,14 @@ def stroke_spine_ccw(segs, half_width_fn, steps=6):
             hw = half_width_fn(nx, ny)
             left_pts.append((x + nx * hw, y + ny * hw))
             right_pts.append((x - nx * hw, y - ny * hw))
+    if flat_ends and len(left_pts) >= 2:
+        # Aligner les 2 extrémités sur une coupe horizontale 90° exacte
+        y0 = (left_pts[0][1] + right_pts[0][1]) * 0.5
+        y1 = (left_pts[-1][1] + right_pts[-1][1]) * 0.5
+        left_pts[0] = (left_pts[0][0], y0)
+        right_pts[0] = (right_pts[0][0], y0)
+        left_pts[-1] = (left_pts[-1][0], y1)
+        right_pts[-1] = (right_pts[-1][0], y1)
     c_left = fit_smooth_cubics_to_pts(left_pts)
     c_right = fit_smooth_cubics_to_pts(list(reversed(right_pts)))
     return ensure_winding(c_left + c_right, ccw=True)
@@ -413,10 +421,27 @@ def build_pilots():
         ("off", aL + 16 + S, aTermY + 42),
         ("curve", aL + 16 + S, aTermY),
     ], ccw=True)
-    aInRx = max(44, (aIn - (aL + S)) / 2)
-    aInRy = max(36, (aBTop - H - (aBot + H)) / 2)
-    aInCy = (aBTop - H + aBot + H) / 2
-    a_inner = make_oval(aBCx, aInCy, aInRx, aInRy, k=K_IN, ccw=False)
+    # Contre-poinçon de a : plafond plat aligné sur aBTop - H + raccord net sur aIn
+    aInL = aL + S
+    aInTop = aBTop - H
+    aInBot = aBot + H
+    aInCy = (aInTop + aInBot) / 2
+    aInRy = (aInTop - aInBot) / 2
+    aInCx = (aInL + aIn) / 2
+    aInRx = (aIn - aInL) / 2
+    a_inner = ensure_winding([
+        ("line", aIn, aInTop),
+        ("line", aInCx, aInTop),
+        ("off", aInCx - aInRx * K_IN, aInTop),
+        ("off", aInL, aInCy + aInRy * K_IN),
+        ("curve", aInL, aInCy),
+        ("off", aInL, aInCy - aInRy * K_IN),
+        ("off", aInCx - aInRx * K_IN, aInBot),
+        ("curve", aInCx, aInBot),
+        ("off", aInCx + aInRx * K_IN * 0.85, aInBot),
+        ("off", aIn, aInCy - aInRy * K_IN * 0.75),
+        ("curve", aIn, aInCy),
+    ], ccw=False)
     glyphs["a"] = (0x0061, 556, [a_outer, a_inner])
 
     # 9. e (adv 564, ouverture franche, barre 90° nette)
@@ -436,10 +461,10 @@ def build_pilots():
         ("off", eCx - (eCx - eInL) * K_IN * 0.85, eBot + H),
         ("curve", eCx + 6, eBot + H),
         ("off", eCx + (eInR - eCx) * K_IN * 0.9, eBot + H),
-        ("off", eInR - 14, eBot + H + 48),
-        ("curve", eInR - 4, 124),
-        ("line", eR - 4, 108),
-        ("off", eR - 22, 24),
+        ("off", eInR - 10, eBot + H + 42),
+        ("curve", eInR - 4, 114),
+        ("line", eR - 4, 114),
+        ("off", eR - 20, 26),
         ("off", eCx + (eR - eCx) * K * 0.9, eBot),
         ("curve", eCx + 4, eBot),
         ("off", eCx - (eCx - eL) * K, eBot),
@@ -479,7 +504,8 @@ def build_pilots():
         ((sBotR, sBotCY), (sBotR, sBotC + (sBotCY - sBotC) * (1 - K)), (sCx + (sBotR - sCx) * K, sBotC), (sCx, sBotC)),
         ((sCx, sBotC), (sCx - (sCx - sBotL) * K, sBotC), (sBotL, sBotC + (132 - sBotC) * (1 - K)), (sBotL, 132)),
     ]
-    s_outer = stroke_spine_ccw(sSegs, lambda nx, ny: (H * 0.50) * (1 - abs(nx)) + (S * 0.48) * abs(nx), steps=5)
+    s_outer = stroke_spine_ccw(sSegs, lambda nx, ny: (H * 0.50) * (1 - abs(nx)) + (S * 0.48) * abs(nx), steps=5, flat_ends=True)
+    # Aligner proprement les 2 terminaisons sur une coupe horizontale 90°
     glyphs["s"] = (0x0073, 506, [s_outer])
 
     # 11. r (adv 368, épaule fluide, terminal 90° propre)
@@ -697,21 +723,21 @@ def build_pilots():
         ("off", atCx + 160, atCy - 142),
         ("curve", atCx + 188, atCy - 142),
         ("off", atCx + 256, atCy - 142),
-        ("off", atCx + atRx - 66, atCy - 82),
-        ("curve", atCx + atRx - 66, atCy + 20),
-        ("off", atCx + atRx - 66, atCy + atKy * 0.85),
-        ("off", atCx + atKx * 0.85, atCy + atRy - 62),
-        ("curve", atCx, atCy + atRy - 62),
-        ("off", atCx - atKx * 0.85, atCy + atRy - 62),
-        ("off", atCx - atRx + 66, atCy + atKy * 0.85),
-        ("curve", atCx - atRx + 66, atCy),
-        ("off", atCx - atRx + 66, atCy - atKy * 0.85),
-        ("off", atCx - atKx * 0.85, atCy - atRy + 62),
-        ("curve", atCx, atCy - atRy + 62),
-        ("off", atCx + 136, atCy - atRy + 62),
-        ("off", atCx + 224, atCy - atRy + 95),
-        ("curve", atCx + 292, atCy - atRy + 138),
-        ("line", atCx + 322, atCy - atRy + 82),
+        ("off", atCx + atRx - 72, atCy - 82),
+        ("curve", atCx + atRx - 72, atCy + 20),
+        ("off", atCx + atRx - 72, atCy + atKy * 0.85),
+        ("off", atCx + atKx * 0.85, atCy + atRy - 68),
+        ("curve", atCx, atCy + atRy - 68),
+        ("off", atCx - atKx * 0.85, atCy + atRy - 68),
+        ("off", atCx - atRx + 72, atCy + atKy * 0.85),
+        ("curve", atCx - atRx + 72, atCy),
+        ("off", atCx - atRx + 72, atCy - atKy * 0.85),
+        ("off", atCx - atKx * 0.85, atCy - atRy + 68),
+        ("curve", atCx, atCy - atRy + 68),
+        ("off", atCx + 136, atCy - atRy + 68),
+        ("off", atCx + 224, atCy - atRy + 98),
+        ("curve", atCx + 292, atCy - atRy + 140),
+        ("line", atCx + 322, atCy - atRy + 80),
         ("off", atCx + 244, atCy - atRy + 24),
         ("off", atCx + 140, atCy - atRy),
         ("curve", atCx, atCy - atRy),
