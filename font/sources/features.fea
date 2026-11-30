@@ -1,0 +1,7 @@
+# Monolithy — OpenType Features (GPOS / GSUB)
+languagesystem DFLT dflt;
+languagesystem latn dflt;
+languagesystem latn FRA ;
+
+# Gate 2 : classes de kerning (GPOS) ajoutées via kerning.plist / groups.plist
+# Gate 4 : tnum, zero (0 pointé/barré optionnel) et calt (-> => != == <= >=)

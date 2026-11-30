@@ -1,2 +1,8 @@
 node_modules/
 .DS_Store
+font/build/
+font/release/*.ttf
+font/release/*.otf
+font/release/*.woff2
+font/proofing/*.html
+*.log
