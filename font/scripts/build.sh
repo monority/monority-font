@@ -20,9 +20,12 @@ if command -v ttfautohint >/dev/null 2>&1; then
   done
 fi
 
+FONT_PY="/opt/fonts/build/bin/python3"
+[ -x "$FONT_PY" ] || FONT_PY="python3"
+
 for f in "$OUT"/ttf/*.ttf; do
   base="$(basename "${f%.ttf}")"
-  python3 -c "from fontTools.ttLib import TTFont; font = TTFont('$f'); font.flavor = 'woff2'; font.save('$OUT/woff2/$base.woff2')"
+  "$FONT_PY" -c "from fontTools.ttLib import TTFont; font = TTFont('$f'); font.flavor = 'woff2'; font.save('$OUT/woff2/$base.woff2')"
 done
 
 echo "[build] Terminé -> $OUT"
