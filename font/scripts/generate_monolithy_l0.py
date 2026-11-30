@@ -195,40 +195,52 @@ def draw_arch(xL, r, has_asc=False):
 
 
 def make_bowl_stem(is_right=False, has_asc=False, has_desc=False):
-    adv, sb = 576, 56
+    """b/d/p/q : panse construite exactement comme o (parois 100% uniformes, zéro renflement côté fût)."""
+    adv, sb = 574, 56
     top, bot = XH + OV, -OV
     cy, ry = XH / 2, XH / 2 + OV
     ky = ry * K
+    inRy = ry - H
+    inKy = inRy * K_IN
     yTop = ASC if has_asc else XH
     yBot = DESC if has_desc else 0
-    yJTop, yJBot = R(XH * 0.80), R(XH * 0.20)
+    yJTop, yJBot = R(XH * 0.78), R(XH * 0.22)
     xL = adv - sb - S if is_right else sb
     xR = xL + S
     if not is_right:
-        bR = adv - 42
-        cx = (xR + bR) / 2
-        kx = (bR - cx) * K
+        bR = adv - 40
+        # Centre de la panse aligné sur la largeur utile (xL+S/2 .. bR) pour épaisseur uniforme
+        cx = (xR - 14 + bR) / 2
+        rxOut = bR - cx
+        kxOut = rxOut * K
         outer = ensure_winding([
             ("line", xL, yTop), ("line", xR, yTop), ("line", xR, yJTop),
-            ("off", xR + 10, yJTop + (top - yJTop) * K), ("off", cx - kx * 0.86, top), ("curve", cx, top),
-            ("off", cx + kx, top), ("off", bR, cy + ky), ("curve", bR, cy),
-            ("off", bR, cy - ky), ("off", cx + kx, bot), ("curve", cx, bot),
-            ("off", cx - kx * 0.86, bot), ("off", xR + 10, yJBot - (yJBot - bot) * K), ("curve", xR, yJBot),
+            ("off", xR + 6, yJTop + (top - yJTop) * K), ("off", cx - kxOut * 0.78, top), ("curve", cx, top),
+            ("off", cx + kxOut, top), ("off", bR, cy + ky), ("curve", bR, cy),
+            ("off", bR, cy - ky), ("off", cx + kxOut, bot), ("curve", cx, bot),
+            ("off", cx - kxOut * 0.78, bot), ("off", xR + 6, yJBot - (yJBot - bot) * K), ("curve", xR, yJBot),
             ("line", xR, yBot), ("line", xL, yBot),
         ], ccw=True)
-        inner = make_oval(cx, cy, max(44, (bR - S - xR) / 2), ry - H, k=K_IN, ccw=False)
+        inL, inR = xR, bR - S
+        inCx = (inL + inR) / 2
+        inRx = (inR - inL) / 2
+        inner = make_oval(inCx, cy, inRx, inRy, k=K_IN, ccw=False)
     else:
-        bL = 42
-        cx = (bL + xL) / 2
-        kx = (cx - bL) * K
+        bL = 40
+        cx = (bL + xL + 14) / 2
+        rxOut = cx - bL
+        kxOut = rxOut * K
         outer = ensure_winding([
             ("line", xL, yTop), ("line", xR, yTop), ("line", xR, yBot), ("line", xL, yBot), ("line", xL, yJBot),
-            ("off", xL - 10, yJBot - (yJBot - bot) * K), ("off", cx + kx * 0.86, bot), ("curve", cx, bot),
-            ("off", cx - kx, bot), ("off", bL, cy - ky), ("curve", bL, cy),
-            ("off", bL, cy + ky), ("off", cx - kx, top), ("curve", cx, top),
-            ("off", cx + kx * 0.86, top), ("off", xL - 10, yJTop + (top - yJTop) * K), ("curve", xL, yJTop),
+            ("off", xL - 6, yJBot - (yJBot - bot) * K), ("off", cx + kxOut * 0.78, bot), ("curve", cx, bot),
+            ("off", cx - kxOut, bot), ("off", bL, cy - ky), ("curve", bL, cy),
+            ("off", bL, cy + ky), ("off", cx - kxOut, top), ("curve", cx, top),
+            ("off", cx + kxOut * 0.78, top), ("off", xL - 6, yJTop + (top - yJTop) * K), ("curve", xL, yJTop),
         ], ccw=True)
-        inner = make_oval(cx, cy, max(44, (xL - (bL + S)) / 2), ry - H, k=K_IN, ccw=False)
+        inL, inR = bL + S, xL
+        inCx = (inL + inR) / 2
+        inRx = (inR - inL) / 2
+        inner = make_oval(inCx, cy, inRx, inRy, k=K_IN, ccw=False)
     return adv, [outer, inner]
 
 
@@ -241,12 +253,12 @@ def build_all_glyphs():
     # 1. CAPITALES (A–Z)
     # =========================================================================
 
-    # A
-    sw = diag_w(300, CAP, CS * 0.94)
-    barY = R(CAP * 0.28)
+    # A (sommet fin 84 u, barre équilibrée à 0.30)
+    sw = diag_w(300, CAP, CS * 0.92)
+    barY = R(CAP * 0.30)
     g["A"] = (0x0041, 680, [
-        make_poly([(290, CAP), (390, CAP), (644, 0), (644 - sw, 0), (492, barY - CH // 2), (188, barY - CH // 2), (36 + sw, 0), (36, 0)], True),
-        make_poly([(340, CAP - R(CH * 1.45)), (218, barY + CH // 2), (462, barY + CH // 2)], False),
+        make_poly([(298, CAP), (382, CAP), (642, 0), (642 - sw, 0), (484, barY - CH // 2), (196, barY - CH // 2), (38 + sw, 0), (38, 0)], True),
+        make_poly([(340, CAP - R(CH * 1.42)), (226, barY + CH // 2), (454, barY + CH // 2)], False),
     ])
 
     # B
@@ -349,15 +361,15 @@ def build_all_glyphs():
         ("off", 336, CH - 10), ("off", jR - CS, 108), ("curve", jR - CS, 200),
     ], True)])
 
-    # K
-    kR, kJoin = 598, R(CAP * 0.42)
-    swK = diag_w(kR - (70 + CS), CAP - kJoin, CS * 0.94)
-    kLegX = R(70 + CS + (kR - (70 + CS)) * 0.34)
-    kLegY = kJoin + R((CAP - kJoin) * 0.24)
-    g["K"] = (0x004B, 646, [make_poly([
-        (70, CAP), (70 + CS, CAP), (70 + CS, kJoin + 62), (kR - swK, CAP), (kR, CAP),
-        (kLegX + R(swK * 0.55), kLegY), (kR + 8, 0), (kR + 8 - swK, 0),
-        (kLegX - R(swK * 0.22), kLegY - 56), (70 + CS, kJoin - 62), (70 + CS, 0), (70, 0),
+    # K (jonction allégée, épaisseur diagonale identique à H/N/M -> zéro masse lourde)
+    kR, kJoin = 594, R(CAP * 0.38)
+    swK = diag_w(kR - (68 + CS), CAP - kJoin, CS * 0.88)
+    kLegX = R(68 + CS + (kR - (68 + CS)) * 0.30)
+    kLegY = kJoin + R((CAP - kJoin) * 0.28)
+    g["K"] = (0x004B, 642, [make_poly([
+        (68, CAP), (68 + CS, CAP), (68 + CS, kJoin + 44), (kR - swK, CAP), (kR, CAP),
+        (kLegX + R(swK * 0.28), kLegY), (kR + 6, 0), (kR + 6 - swK, 0),
+        (kLegX - R(swK * 0.36), kLegY - 52), (68 + CS, kJoin - 56), (68 + CS, 0), (68, 0),
     ], True)])
 
     # L
@@ -586,26 +598,28 @@ def build_all_glyphs():
         ("line", fL, fTop - 132), ("off", fL, fTop - 30), ("off", 168, fTop), ("curve", 264, fTop),
     ], True)])
 
-    # g (simple étage propre, queue fluide 90°)
-    gML, gMR = 44, 534
+    # g (panse alignée sur d/q + queue courbée parfaitement fluide, terminaison 90°)
+    gML, gMR = 42, 518
     gMIn = gMR - S
-    gMCx = (gML + gMIn) / 2
-    gMKx = (gMCx - gML) * K
-    tailBot = DESC + 12
-    g["g"] = (0x0067, 592, [
+    gMCx = (gML + gMIn + 14) / 2
+    gMRx = gMCx - gML
+    gMKx = gMRx * K
+    tailBot = DESC + 14
+    g["g"] = (0x0067, 574, [
         ensure_winding([
-            ("line", gMIn, XH), ("line", gMR, XH), ("line", gMR, tailBot + R(H * 1.55)),
-            ("off", gMR, tailBot + 24), ("off", gMR - 88, tailBot), ("curve", 276, tailBot),
-            ("off", 174, tailBot), ("off", 112, tailBot + 24), ("curve", 82, tailBot + 72),
-            ("line", 82 + R(S * 0.78), tailBot + 72 + R(H * 0.72)),
-            ("off", 154, tailBot + H + 8), ("off", 208, tailBot + H), ("curve", 276, tailBot + H),
-            ("off", gMIn - 20, tailBot + H), ("off", gMIn, tailBot + H + 34), ("curve", gMIn, tailBot + H + 88),
-            ("line", gMIn, 78), ("off", gMIn - 24, 14), ("off", gMCx + gMKx * 0.7, aBot), ("curve", gMCx, aBot),
+            ("line", gMIn, XH), ("line", gMR, XH), ("line", gMR, tailBot + 168),
+            ("off", gMR, tailBot + 52), ("off", gMR - 72, tailBot), ("curve", 274, tailBot),
+            ("off", 174, tailBot), ("off", 104, tailBot + 36), ("curve", 78, tailBot + 104),
+            ("line", 78 + S, tailBot + 104),
+            ("off", 176, tailBot + H + 12), ("off", 216, tailBot + H), ("curve", 274, tailBot + H),
+            ("off", gMIn - 12, tailBot + H), ("off", gMIn, tailBot + H + 34), ("curve", gMIn, tailBot + H + 96),
+            ("line", gMIn, R(XH * 0.22)),
+            ("off", gMIn - 6, R(XH * 0.22) - (R(XH * 0.22) - aBot) * K), ("off", gMCx + gMKx * 0.78, aBot), ("curve", gMCx, aBot),
             ("off", gMCx - gMKx, aBot), ("off", gML, cCy - cRy * K), ("curve", gML, cCy),
             ("off", gML, cCy + cRy * K), ("off", gMCx - gMKx, aTop), ("curve", gMCx, aTop),
-            ("off", gMCx + gMKx * 0.7, aTop), ("off", gMIn - 24, XH - 18), ("curve", gMIn, XH - 72),
+            ("off", gMCx + gMKx * 0.78, aTop), ("off", gMIn - 6, R(XH * 0.78) + (aTop - R(XH * 0.78)) * K), ("curve", gMIn, R(XH * 0.78)),
         ], True),
-        make_oval(gMCx, cCy, max(42, (gMIn - (gML + S)) / 2), cRy - H, k=K_IN, ccw=False),
+        make_oval((gML + S + gMIn) / 2, cCy, (gMIn - (gML + S)) / 2, cRy - H, k=K_IN, ccw=False),
     ])
 
     # h, i, j, k, l, m, n (i et l recalibrés à adv 214 -> lsb/rsb = 64, fini les trous !)
@@ -621,14 +635,14 @@ def build_all_glyphs():
         make_rect(72, XH + 86, 72 + S, XH + 86 + S, True),
     ])
 
-    kMR, kMMid = 478, R(XH * 0.44)
-    wArm = diag_w(kMR - (58 + S) - 32, XH - kMMid, S * 0.94)
-    kMLegX = R(58 + S + (kMR - (58 + S)) * 0.34)
-    kMLegY = kMMid + R((XH - kMMid) * 0.24)
-    g["k"] = (0x006B, 514, [make_poly([
-        (58, ASC), (58 + S, ASC), (58 + S, kMMid + 48), (kMR - wArm, XH), (kMR, XH),
-        (kMLegX + R(wArm * 0.55), kMLegY), (kMR + 8, 0), (kMR + 8 - wArm, 0),
-        (kMLegX - R(wArm * 0.22), kMLegY - 46), (58 + S, kMMid - 56), (58 + S, 0), (58, 0),
+    kMR, kMMid = 472, R(XH * 0.40)
+    wArm = diag_w(kMR - (58 + S) - 24, XH - kMMid, S * 0.88)
+    kMLegX = R(58 + S + (kMR - (58 + S)) * 0.30)
+    kMLegY = kMMid + R((XH - kMMid) * 0.28)
+    g["k"] = (0x006B, 510, [make_poly([
+        (58, ASC), (58 + S, ASC), (58 + S, kMMid + 34), (kMR - wArm, XH), (kMR, XH),
+        (kMLegX + R(wArm * 0.28), kMLegY), (kMR + 6, 0), (kMR + 6 - wArm, 0),
+        (kMLegX - R(wArm * 0.34), kMLegY - 42), (58 + S, kMMid - 48), (58 + S, 0), (58, 0),
     ], True)])
 
     g["l"] = (0x006C, 214, [make_rect(64, 0, 64 + S, ASC, True)])
@@ -741,10 +755,11 @@ def build_all_glyphs():
         (250, R(XH * 0.42)), (26 + swx, 0), (26, 0), (250 - R(swx * 0.52), R(XH * 0.50)),
     ], True)])
 
-    swy = diag_w(224, XH, S * 0.94)
-    g["y"] = (0x0079, 500, [make_poly([
-        (26, XH), (26 + swy, XH), (252, 118), (474 - swy, XH), (474, XH),
-        (220, DESC), (220 - swy, DESC), (208, 0),
+    # y (diagonale droite continue et nette de XH jusqu'à DESC, zéro cassure à la baseline)
+    swy = diag_w(224, XH, S * 0.90)
+    g["y"] = (0x0079, 496, [make_poly([
+        (26, XH), (26 + swy, XH), (248, 128), (470 - swy, XH), (470, XH),
+        (194, DESC), (194 - swy, DESC), (206, 0),
     ], True)])
 
     swz = diag_w(396, XH - 2 * H, S * 0.94)
