@@ -25,8 +25,8 @@ S = 86
 H = 76
 CS = 92
 CH = 80
-K = 0.60
-K_IN = 0.58
+K = 0.65
+K_IN = 0.63
 
 
 def R(v):
@@ -195,7 +195,7 @@ def draw_arch(xL, r, has_asc=False):
 
 
 def make_bowl_stem(is_right=False, has_asc=False, has_desc=False):
-    adv, sb = 594, 58
+    adv, sb = 576, 56
     top, bot = XH + OV, -OV
     cy, ry = XH / 2, XH / 2 + OV
     ky = ry * K
@@ -205,7 +205,7 @@ def make_bowl_stem(is_right=False, has_asc=False, has_desc=False):
     xL = adv - sb - S if is_right else sb
     xR = xL + S
     if not is_right:
-        bR = adv - 40
+        bR = adv - 42
         cx = (xR + bR) / 2
         kx = (bR - cx) * K
         outer = ensure_winding([
@@ -218,7 +218,7 @@ def make_bowl_stem(is_right=False, has_asc=False, has_desc=False):
         ], ccw=True)
         inner = make_oval(cx, cy, max(44, (bR - S - xR) / 2), ry - H, k=K_IN, ccw=False)
     else:
-        bL = 40
+        bL = 42
         cx = (bL + xL) / 2
         kx = (cx - bL) * K
         outer = ensure_winding([
@@ -304,40 +304,40 @@ def build_all_glyphs():
         ], False),
     ])
 
-    # E & F
+    # E & F (élargis pour harmoniser avec H/R/O)
     midE = R(CAP * 0.51)
-    g["E"] = (0x0045, 580, [make_poly([
-        (70, CAP), (526, CAP), (526, CAP - CH), (70 + CS, CAP - CH),
-        (70 + CS, midE + CH // 2), (484, midE + CH // 2), (484, midE - CH // 2), (70 + CS, midE - CH // 2),
-        (70 + CS, CH), (532, CH), (532, 0), (70, 0),
+    g["E"] = (0x0045, 600, [make_poly([
+        (68, CAP), (552, CAP), (552, CAP - CH), (68 + CS, CAP - CH),
+        (68 + CS, midE + CH // 2), (508, midE + CH // 2), (508, midE - CH // 2), (68 + CS, midE - CH // 2),
+        (68 + CS, CH), (558, CH), (558, 0), (68, 0),
     ], True)])
-    g["F"] = (0x0046, 540, [make_poly([
-        (70, CAP), (502, CAP), (502, CAP - CH), (70 + CS, CAP - CH),
-        (70 + CS, midE + CH // 2), (456, midE + CH // 2), (456, midE - CH // 2), (70 + CS, midE - CH // 2),
-        (70 + CS, 0), (70, 0),
+    g["F"] = (0x0046, 558, [make_poly([
+        (68, CAP), (522, CAP), (522, CAP - CH), (68 + CS, CAP - CH),
+        (68 + CS, midE + CH // 2), (476, midE + CH // 2), (476, midE - CH // 2), (68 + CS, midE - CH // 2),
+        (68 + CS, 0), (68, 0),
     ], True)])
 
-    # G
-    gCx, gL, gR, gBarY = 388, 52, 694, R(CAP * 0.44)
+    # G (harmonisé sur largeur 618 / adv 724)
+    gCx, gL, gR, gBarY = 368, 48, 666, R(CAP * 0.44)
     gInL, gInR = gL + CS, gR - CS
-    g["G"] = (0x0047, 754, [ensure_winding([
+    g["G"] = (0x0047, 724, [ensure_winding([
         ("curve", gCx, top), ("off", gCx + (gR - gCx) * K, top), ("off", gR, cy + ry * K * 0.88), ("curve", gR - 6, CAP - 190),
         ("line", gInR - 6, CAP - 190), ("off", gInR - 10, cy + (ry - CH) * K_IN * 0.82), ("off", gCx + (gInR - gCx) * K_IN, top - CH), ("curve", gCx, top - CH),
         ("off", gCx - (gCx - gInL) * K_IN, top - CH), ("off", gInL, cy + (ry - CH) * K_IN), ("curve", gInL, cy),
         ("off", gInL, cy - (ry - CH) * K_IN), ("off", gCx - (gCx - gInL) * K_IN, bot + CH), ("curve", gCx, bot + CH),
         ("off", gCx + (gInR - gCx) * K_IN, bot + CH), ("off", gInR, 128), ("curve", gInR, gBarY - CH),
-        ("line", 398, gBarY - CH), ("line", 398, gBarY), ("line", gR, gBarY), ("line", gR, 0), ("line", gInR, 0), ("line", gInR, 76),
+        ("line", 378, gBarY - CH), ("line", 378, gBarY), ("line", gR, gBarY), ("line", gR, 0), ("line", gInR, 0), ("line", gInR, 76),
         ("off", gInR - 40, 14), ("off", gCx + (gR - gCx) * 0.42, bot), ("curve", gCx, bot),
         ("off", gCx - (gCx - gL) * K, bot), ("off", gL, cy - ry * K), ("curve", gL, cy),
         ("off", gL, cy + ry * K), ("off", gCx - (gCx - gL) * K, top),
     ], True)])
 
-    # H & I
-    g["H"] = (0x0048, 724, [make_poly([
-        (70, CAP), (70 + CS, CAP), (70 + CS, midE + CH // 2), (654 - CS, midE + CH // 2), (654 - CS, CAP), (654, CAP),
-        (654, 0), (654 - CS, 0), (654 - CS, midE - CH // 2), (70 + CS, midE - CH // 2), (70 + CS, 0), (70, 0),
+    # H & I (I resserré à 228 -> lsb/rsb = 68, harmonisé avec H)
+    g["H"] = (0x0048, 716, [make_poly([
+        (66, CAP), (66 + CS, CAP), (66 + CS, midE + CH // 2), (650 - CS, midE + CH // 2), (650 - CS, CAP), (650, CAP),
+        (650, 0), (650 - CS, 0), (650 - CS, midE - CH // 2), (66 + CS, midE - CH // 2), (66 + CS, 0), (66, 0),
     ], True)])
-    g["I"] = (0x0049, 260, [make_rect(84, 0, 84 + CS, CAP, True)])
+    g["I"] = (0x0049, 228, [make_rect(68, 0, 68 + CS, CAP, True)])
 
     # J
     jR = 456
@@ -382,10 +382,10 @@ def build_all_glyphs():
         (nR, 0), (nR - swN, 0), (nL + CS, CAP - R(CH * 1.45)), (nL + CS, 0), (nL, 0),
     ], True)])
 
-    # O
-    g["O"] = (0x004F, 768, [
-        make_oval(384, CAP / 2, 340, CAP / 2 + OV, k=K, ccw=True),
-        make_oval(384, CAP / 2, 340 - CS, CAP / 2 + OV - CH, k=K_IN, ccw=False),
+    # O (harmonisé sur w=640 / adv=732, identique Geist 739)
+    g["O"] = (0x004F, 732, [
+        make_oval(366, CAP / 2, 320, CAP / 2 + OV, k=K, ccw=True),
+        make_oval(366, CAP / 2, 320 - CS, CAP / 2 + OV - CH, k=K_IN, ccw=False),
     ])
 
     # P & R
@@ -608,30 +608,30 @@ def build_all_glyphs():
         make_oval(gMCx, cCy, max(42, (gMIn - (gML + S)) / 2), cRy - H, k=K_IN, ccw=False),
     ])
 
-    # h, i, j, k, l, m, n
-    g["h"] = (0x0068, 584, [draw_arch(62, 530, True)])
-    g["i"] = (0x0069, 250, [make_rect(82, 0, 82 + S, XH, True), make_rect(82, XH + 86, 82 + S, XH + 86 + S, True)])
-    g["j"] = (0x006A, 256, [
+    # h, i, j, k, l, m, n (i et l recalibrés à adv 214 -> lsb/rsb = 64, fini les trous !)
+    g["h"] = (0x0068, 574, [draw_arch(58, 520, True)])
+    g["i"] = (0x0069, 214, [make_rect(64, 0, 64 + S, XH, True), make_rect(64, XH + 86, 64 + S, XH + 86 + S, True)])
+    g["j"] = (0x006A, 224, [
         ensure_winding([
-            ("line", 86, XH), ("line", 86 + S, XH), ("line", 86 + S, DESC + 112),
-            ("off", 86 + S, DESC), ("off", 128, DESC - 10), ("curve", 52, DESC - 10),
-            ("line", 18, DESC - 10), ("line", 18, DESC + 62), ("line", 50, DESC + 62),
-            ("off", 80, DESC + 62), ("off", 86, DESC + 78), ("curve", 86, DESC + 114),
+            ("line", 72, XH), ("line", 72 + S, XH), ("line", 72 + S, DESC + 112),
+            ("off", 72 + S, DESC), ("off", 114, DESC - 10), ("curve", 40, DESC - 10),
+            ("line", 10, DESC - 10), ("line", 10, DESC + 62), ("line", 38, DESC + 62),
+            ("off", 66, DESC + 62), ("off", 72, DESC + 78), ("curve", 72, DESC + 114),
         ], True),
-        make_rect(86, XH + 86, 86 + S, XH + 86 + S, True),
+        make_rect(72, XH + 86, 72 + S, XH + 86 + S, True),
     ])
 
     kMR, kMMid = 478, R(XH * 0.44)
-    wArm = diag_w(kMR - (60 + S) - 32, XH - kMMid, S * 0.94)
-    kMLegX = R(60 + S + (kMR - (60 + S)) * 0.34)
+    wArm = diag_w(kMR - (58 + S) - 32, XH - kMMid, S * 0.94)
+    kMLegX = R(58 + S + (kMR - (58 + S)) * 0.34)
     kMLegY = kMMid + R((XH - kMMid) * 0.24)
-    g["k"] = (0x006B, 516, [make_poly([
-        (60, ASC), (60 + S, ASC), (60 + S, kMMid + 48), (kMR - wArm, XH), (kMR, XH),
+    g["k"] = (0x006B, 514, [make_poly([
+        (58, ASC), (58 + S, ASC), (58 + S, kMMid + 48), (kMR - wArm, XH), (kMR, XH),
         (kMLegX + R(wArm * 0.55), kMLegY), (kMR + 8, 0), (kMR + 8 - wArm, 0),
-        (kMLegX - R(wArm * 0.22), kMLegY - 46), (60 + S, kMMid - 56), (60 + S, 0), (60, 0),
+        (kMLegX - R(wArm * 0.22), kMLegY - 46), (58 + S, kMMid - 56), (58 + S, 0), (58, 0),
     ], True)])
 
-    g["l"] = (0x006C, 250, [make_rect(82, 0, 82 + S, ASC, True)])
+    g["l"] = (0x006C, 214, [make_rect(64, 0, 64 + S, ASC, True)])
 
     # m
     mXL, mXR = 60, 822
@@ -656,12 +656,12 @@ def build_all_glyphs():
         ("line", mIn, 0), ("line", mXL, 0),
     ], True)])
 
-    g["n"] = (0x006E, 584, [draw_arch(62, 530, False)])
+    g["n"] = (0x006E, 574, [draw_arch(58, 520, False)])
 
-    # o
-    g["o"] = (0x006F, 588, [
-        make_oval(294, XH / 2, 254, XH / 2 + OV, k=K, ccw=True),
-        make_oval(294, XH / 2, 254 - S, XH / 2 + OV - H, k=K_IN, ccw=False),
+    # o (harmonisé à w=482 / adv=566 -> aligné sur e/a/b/d/n)
+    g["o"] = (0x006F, 566, [
+        make_oval(283, XH / 2, 241, XH / 2 + OV, k=K, ccw=True),
+        make_oval(283, XH / 2, 241 - S, XH / 2 + OV - H, k=K_IN, ccw=False),
     ])
 
     advP, cP = make_bowl_stem(False, False, True)
@@ -669,10 +669,10 @@ def build_all_glyphs():
     advQ, cQ = make_bowl_stem(True, False, True)
     g["q"] = (0x0071, advQ, cQ)
 
-    # r
-    rL, rIn, rEnd = 62, 62 + S, 344
+    # r (rsb porté à 34 pour éviter les collisions visuelles)
+    rL, rIn, rEnd = 58, 58 + S, 340
     rAW = rEnd - rIn
-    g["r"] = (0x0072, 364, [ensure_winding([
+    g["r"] = (0x0072, 374, [ensure_winding([
         ("line", rL, XH), ("line", rIn, XH), ("line", rIn, R(XH * 0.72)),
         ("off", rIn, aTop - 14), ("off", rIn + rAW * 0.44, aTop), ("curve", rEnd - 16, aTop),
         ("line", rEnd, aTop), ("line", rEnd, aTop - H),
@@ -681,12 +681,12 @@ def build_all_glyphs():
         ("line", rIn, 0), ("line", rL, 0),
     ], True)])
 
-    # s (recalibré : épaisseur optique S*0.44 / H*0.48 pour matcher exactement e/a/o)
-    sCx = 250
+    # s (élargi à w=438 / adv=522 pour être parfaitement proportionné à o/e/a)
+    sCx = 261
     sTopC, sBotC = XH + OV - H * 0.49, -OV + H * 0.49
     sMidY = R(XH * 0.50)
-    sTopR, sTopL = 434 - S * 0.45, 66 + S * 0.45
-    sBotR, sBotL = 448 - S * 0.45, 52 + S * 0.45
+    sTopR, sTopL = 468 - S * 0.45, 54 + S * 0.45
+    sBotR, sBotL = 480 - S * 0.45, 42 + S * 0.45
     sTopCY, sBotCY = R((sMidY + sTopC) / 2) + 6, R((sBotC + sMidY) / 2) - 6
     sSegs = [
         ((sTopR, XH - 120), (sTopR, sTopC - (sTopC - (XH - 120)) * (1 - K)), (sCx + (sTopR - sCx) * K, sTopC), (sCx, sTopC)),
@@ -695,11 +695,11 @@ def build_all_glyphs():
         ((sBotR, sBotCY), (sBotR, sBotC + (sBotCY - sBotC) * (1 - K)), (sCx + (sBotR - sCx) * K, sBotC), (sCx, sBotC)),
         ((sCx, sBotC), (sCx - (sCx - sBotL) * K, sBotC), (sBotL, sBotC + (130 - sBotC) * (1 - K)), (sBotL, 130)),
     ]
-    g["s"] = (0x0073, 500, [stroke_spine_ccw(sSegs, lambda nx, ny: (H * 0.48) * (1 - abs(nx)) + (S * 0.44) * abs(nx), steps=5, flat_ends=True)])
+    g["s"] = (0x0073, 522, [stroke_spine_ccw(sSegs, lambda nx, ny: (H * 0.48) * (1 - abs(nx)) + (S * 0.44) * abs(nx), steps=5, flat_ends=True)])
 
-    # t (barre gauche équilibrée à 48 -> zéro trou sur at/st)
-    tL, tR, tTop, tBarR = 114, 114 + S, CAP - 54, 332
-    g["t"] = (0x0074, 358, [ensure_winding([
+    # t (rsb porté à 34 pour rythme régulier)
+    tL, tR, tTop, tBarR = 112, 112 + S, CAP - 54, 330
+    g["t"] = (0x0074, 368, [ensure_winding([
         ("line", tL, tTop), ("line", tR, tTop), ("line", tR, XH), ("line", tBarR, XH), ("line", tBarR, XH - H), ("line", tR, XH - H),
         ("line", tR, 122), ("off", tR, 72), ("off", tR + 26, 62), ("curve", tBarR - 14, 62),
         ("line", tBarR + 4, 62), ("line", tBarR + 4, -10),
