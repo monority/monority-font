@@ -5,11 +5,11 @@
   <outline>
     <contour>
       <point x="440" y="726" type="curve"/>
-      <point x="204" y="726"/>
-      <point x="60" y="579"/>
+      <point x="197" y="726"/>
+      <point x="60" y="587"/>
       <point x="60" y="340" type="curve"/>
-      <point x="60" y="101"/>
-      <point x="204" y="-46"/>
+      <point x="60" y="93"/>
+      <point x="197" y="-46"/>
       <point x="440" y="-46" type="curve"/>
       <point x="580" y="-46"/>
       <point x="684" y="-22"/>
@@ -18,14 +18,14 @@
       <point x="664" y="49"/>
       <point x="576" y="16"/>
       <point x="440" y="16" type="curve"/>
-      <point x="240" y="16"/>
-      <point x="126" y="137"/>
+      <point x="233" y="16"/>
+      <point x="126" y="130"/>
       <point x="126" y="340" type="curve"/>
-      <point x="126" y="543"/>
-      <point x="240" y="664"/>
+      <point x="126" y="550"/>
+      <point x="233" y="664"/>
       <point x="440" y="664" type="curve"/>
-      <point x="640" y="664"/>
-      <point x="754" y="543"/>
+      <point x="647" y="664"/>
+      <point x="754" y="550"/>
       <point x="754" y="360" type="curve"/>
       <point x="754" y="258"/>
       <point x="696" y="198"/>
@@ -54,22 +54,22 @@
       <point x="698" y="130"/>
       <point x="820" y="165"/>
       <point x="820" y="360" type="curve"/>
-      <point x="820" y="579"/>
-      <point x="676" y="726"/>
+      <point x="820" y="587"/>
+      <point x="683" y="726"/>
     </contour>
     <contour>
       <point x="410" y="474" type="curve"/>
-      <point x="482" y="474"/>
-      <point x="530" y="420"/>
+      <point x="484" y="474"/>
+      <point x="530" y="422"/>
       <point x="530" y="338" type="curve"/>
-      <point x="530" y="256"/>
-      <point x="482" y="202"/>
+      <point x="530" y="254"/>
+      <point x="484" y="202"/>
       <point x="410" y="202" type="curve"/>
-      <point x="338" y="202"/>
-      <point x="290" y="256"/>
+      <point x="336" y="202"/>
+      <point x="290" y="254"/>
       <point x="290" y="338" type="curve"/>
-      <point x="290" y="420"/>
-      <point x="338" y="474"/>
+      <point x="290" y="422"/>
+      <point x="336" y="474"/>
     </contour>
   </outline>
 </glyph>

@@ -14,14 +14,15 @@ echo "[build] Compilation UFO -> OTF / TTF via fontmake..."
 fontmake -u "$ROOT/font/sources/Monolithy-Regular.ufo" -o otf --output-dir "$OUT/otf"
 fontmake -u "$ROOT/font/sources/Monolithy-Regular.ufo" -o ttf --output-dir "$OUT/ttf"
 
+FONT_PY="/opt/fonts/build/bin/python3"
+[ -x "$FONT_PY" ] || FONT_PY="python3"
+
 if command -v ttfautohint >/dev/null 2>&1; then
   for f in "$OUT"/ttf/*.ttf; do
     ttfautohint "$f" "${f%.ttf}.hinted.ttf" && mv "${f%.ttf}.hinted.ttf" "$f"
+    "$FONT_PY" -c "from fontTools.ttLib import TTFont; font = TTFont('$f'); font['head'].flags |= (1 << 3); font.save('$f')"
   done
 fi
-
-FONT_PY="/opt/fonts/build/bin/python3"
-[ -x "$FONT_PY" ] || FONT_PY="python3"
 
 for f in "$OUT"/ttf/*.ttf; do
   base="$(basename "${f%.ttf}")"

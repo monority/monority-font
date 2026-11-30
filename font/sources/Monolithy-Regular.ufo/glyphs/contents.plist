@@ -42,5 +42,7 @@
 	<string>t.glif</string>
 	<key>two</key>
 	<string>two.glif</string>
+	<key>uni00A0</key>
+	<string>uni00A0.glif</string>
 </dict>
 </plist>

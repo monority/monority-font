@@ -25,8 +25,56 @@ S = 86       # stem minuscule
 H = 76       # barre horizontale minuscule (0.88 * S)
 CS = 92      # stem capitale
 CH = 80      # barre horizontale capitale (0.87 * CS)
-K = 0.62     # superellipse moderne (n ≈ 2.28) : clean, élégant, moderne
-K_IN = 0.60  # tension contre-poinçon
+K = 0.64     # superellipse moderne/futuriste (n ≈ 2.38) : clean, élégant, tendu
+K_IN = 0.62  # tension contre-poinçon
+
+
+def eval_cubic(p0, p1, p2, p3, t):
+    mt = 1.0 - t
+    x = mt**3 * p0[0] + 3 * mt**2 * t * p1[0] + 3 * mt * t**2 * p2[0] + t**3 * p3[0]
+    y = mt**3 * p0[1] + 3 * mt**2 * t * p1[1] + 3 * mt * t**2 * p2[1] + t**3 * p3[1]
+    dx = 3 * mt**2 * (p1[0] - p0[0]) + 6 * mt * t * (p2[0] - p1[0]) + 3 * t**2 * (p3[0] - p2[0])
+    dy = 3 * mt**2 * (p1[1] - p0[1]) + 6 * mt * t * (p2[1] - p1[1]) + 3 * t**2 * (p3[1] - p2[1])
+    return (x, y), (dx, dy)
+
+
+def fit_smooth_cubics_to_pts(pts):
+    """Ajuste des courbes cubiques G1 Catmull-Rom propres sur une liste de points ordonnés."""
+    n = len(pts)
+    out = []
+    for i in range(n - 1):
+        p0 = pts[max(0, i - 1)]
+        p1 = pts[i]
+        p2 = pts[i + 1]
+        p3 = pts[min(n - 1, i + 2)]
+        c1x = p1[0] + (p2[0] - p0[0]) / 6.0
+        c1y = p1[1] + (p2[1] - p0[1]) / 6.0
+        c2x = p2[0] - (p3[0] - p1[0]) / 6.0
+        c2y = p2[1] - (p3[1] - p1[1]) / 6.0
+        if i == 0:
+            out.append(("line", R(p1[0]), R(p1[1])))
+        out.append(("off", R(c1x), R(c1y)))
+        out.append(("off", R(c2x), R(c2y)))
+        out.append(("curve", R(p2[0]), R(p2[1])))
+    return out
+
+
+def stroke_spine_ccw(segs, half_width_fn, steps=6):
+    """Expansions de trait exacte le long d'une épine cubique -> contour fermé CCW en cubiques lisses."""
+    left_pts, right_pts = [], []
+    for s_idx, (p0, p1, p2, p3) in enumerate(segs):
+        start_k = 0 if s_idx == 0 else 1
+        for k in range(start_k, steps + 1):
+            t = k / steps
+            (x, y), (dx, dy) = eval_cubic(p0, p1, p2, p3, t)
+            mag = math.hypot(dx, dy) or 1.0
+            nx, ny = -dy / mag, dx / mag
+            hw = half_width_fn(nx, ny)
+            left_pts.append((x + nx * hw, y + ny * hw))
+            right_pts.append((x - nx * hw, y - ny * hw))
+    c_left = fit_smooth_cubics_to_pts(left_pts)
+    c_right = fit_smooth_cubics_to_pts(list(reversed(right_pts)))
+    return ensure_winding(c_left + c_right, ccw=True)
 
 
 def R(v):
@@ -324,49 +372,51 @@ def build_pilots():
     ], ccw=True)
     glyphs["n"] = (0x006E, 584, [n_outer])
 
-    # 8. a (adv 556, double étage moderne, ouvert et équilibré)
-    aL, aR = 48, 498
+    # 8. a (adv 556, double étage futuriste-propre : terminal 90° horizontal, panse superellipse ample)
+    aL, aR = 46, 500
     aIn = aR - S
     aTop, aBot = XH + OV, -OV
-    aBTop = R(XH * 0.57)
-    aMidX = R((aL + aR) * 0.51)
-    aArchTurn = R(XH * 0.64)
-    aBMidY = aBTop / 2
+    aBTop = R(XH * 0.60)          # panse plus haute et équilibrée (317)
+    aMidX = R((aL + aR) * 0.50)   # sommet centré
+    aArchTurn = R(XH * 0.66)
+    aBMidY = (aBTop + aBot) / 2
     aBCx = (aL + aIn) / 2
     aBRx = (aIn - aL) / 2
-    aHookTop = XH - R(H * 0.90)
-    aHookBot = aHookTop - R(H * 0.42)
+    aBRy = (aBTop - aBot) / 2
+    aTermY = XH - 134             # ouverture haute nette, terminaison horizontale 90°
     a_outer = ensure_winding([
-        ("line", aL + 16, aHookTop),
-        ("off", aL + 42, aTop - 10),
-        ("off", aMidX - (aMidX - aL) * K * 0.62, aTop),
+        ("line", aL + 16, aTermY),
+        ("off", aL + 22, aTop - 22),
+        ("off", aMidX - (aMidX - (aL + 16)) * K, aTop),
         ("curve", aMidX, aTop),
         ("off", aMidX + (aR - aMidX) * K, aTop),
         ("off", aR, aArchTurn + (aTop - aArchTurn) * K),
         ("curve", aR, aArchTurn),
         ("line", aR, 0),
         ("line", aIn, 0),
-        ("line", aIn, 42),
-        ("off", aIn - aBRx * 0.35, aBot),
-        ("off", aBCx + aBRx * K * 0.5, aBot),
+        ("line", aIn, 48),
+        ("off", aIn - aBRx * 0.32, aBot),
+        ("off", aBCx + aBRx * K * 0.55, aBot),
         ("curve", aBCx, aBot),
         ("off", aBCx - aBRx * K, aBot),
-        ("off", aL, aBMidY - aBMidY * K),
+        ("off", aL, aBMidY - aBRy * K),
         ("curve", aL, aBMidY),
-        ("off", aL, aBMidY + aBMidY * K),
-        ("off", aBCx - aBRx * K * 0.8, aBTop + 16),
-        ("curve", min(aIn - 8, aBCx + 26), aBTop + 16),
-        ("line", aIn, aBTop + 16),
+        ("off", aL, aBMidY + aBRy * K),
+        ("off", aBCx - aBRx * K, aBTop),
+        ("curve", aBCx, aBTop),
+        ("line", aIn, aBTop),
         ("line", aIn, aArchTurn),
         ("off", aIn, aArchTurn + (aTop - H - aArchTurn) * K_IN),
         ("off", aMidX + (aIn - aMidX) * K_IN, aTop - H),
-        ("curve", aMidX - 4, aTop - H),
-        ("off", aMidX - (aMidX - aL) * K_IN * 0.62, aTop - H),
-        ("off", aL + 16 + S, aHookTop - 6),
-        ("curve", aL + 16 + S, aHookBot),
-        ("line", aL + 16, aHookBot),
+        ("curve", aMidX, aTop - H),
+        ("off", aMidX - (aMidX - (aL + 16 + S)) * K_IN, aTop - H),
+        ("off", aL + 16 + S, aTermY + 42),
+        ("curve", aL + 16 + S, aTermY),
     ], ccw=True)
-    a_inner = make_oval(aBCx, aBMidY, max(44, (aIn - (aL + S)) / 2), max(36, (aBTop - 2 * H + 26) / 2), k=K_IN, ccw=False)
+    aInRx = max(44, (aIn - (aL + S)) / 2)
+    aInRy = max(36, (aBTop - H - (aBot + H)) / 2)
+    aInCy = (aBTop - H + aBot + H) / 2
+    a_inner = make_oval(aBCx, aInCy, aInRx, aInRy, k=K_IN, ccw=False)
     glyphs["a"] = (0x0061, 556, [a_outer, a_inner])
 
     # 9. e (adv 564, ouverture franche, barre 90° nette)
@@ -411,53 +461,26 @@ def build_pilots():
     ], ccw=False)
     glyphs["e"] = (0x0065, 564, [e_outer, e_inner])
 
-    # 10. s (adv 504, courbes cubiques pures avec extrema exacts, zéro pincement)
-    sCx = 252
-    sTop, sBot = XH + OV, -OV
-    sMid = R(XH * 0.50)
-    sL, sR = 46, 458
-    sTopR, sBotL = 442, 42
-    s_outer = ensure_winding([
-        ("curve", sCx, sTop),
-        ("off", sCx + 114, sTop),
-        ("off", sTopR, sTop - 38),
-        ("curve", sTopR, XH - 122),
-        ("line", sTopR - S + 4, XH - 122),
-        ("off", sTopR - S, sTop - H - 22),
-        ("off", sCx + 62, sTop - H),
-        ("curve", sCx, sTop - H),
-        ("off", sCx - 70, sTop - H),
-        ("off", sL + S, sMid + 118),
-        ("curve", sL + S, sMid + 84),
-        ("off", sL + S, sMid + 44),
-        ("off", sCx - 16, sMid + 28),
-        ("curve", sCx + 38, sMid + 16),
-        ("off", sR, sMid - 6),
-        ("off", sR, sMid - 64),
-        ("curve", sR, 144),
-        ("off", sR, 42),
-        ("off", sCx + 124, sBot),
-        ("curve", sCx, sBot),
-        ("off", sCx - 124, sBot),
-        ("off", sBotL, 42),
-        ("curve", sBotL, 136),
-        ("line", sBotL + S - 4, 136),
-        ("off", sBotL + S, sBot + H + 26),
-        ("off", sCx - 66, sBot + H),
-        ("curve", sCx, sBot + H),
-        ("off", sCx + 76, sBot + H),
-        ("off", sR - S, 102),
-        ("curve", sR - S, 144),
-        ("off", sR - S, 186),
-        ("off", sCx + 14, sMid - 28),
-        ("curve", sCx - 42, sMid - 14),
-        ("off", sL, sMid + 8),
-        ("off", sL, sMid + 62),
-        ("curve", sL, sMid + 88),
-        ("off", sL, sTop - 36),
-        ("off", sCx - 116, sTop),
-    ], ccw=True)
-    glyphs["s"] = (0x0073, 504, [s_outer])
+    # 10. s (adv 506, épine cubique mathématique + expansion normale exacte -> zéro pincement, épaules futuristes)
+    sCx = 253
+    sTopC = XH + OV - H * 0.5
+    sBotC = -OV + H * 0.5
+    sMidY = R(XH * 0.50)
+    sTopR = 442 - S * 0.48
+    sTopL = 64 + S * 0.48
+    sBotR = 456 - S * 0.48
+    sBotL = 50 + S * 0.48
+    sTopCY = R((sMidY + sTopC) / 2) + 6
+    sBotCY = R((sBotC + sMidY) / 2) - 6
+    sSegs = [
+        ((sTopR, XH - 122), (sTopR, sTopC - (sTopC - (XH - 122)) * (1 - K)), (sCx + (sTopR - sCx) * K, sTopC), (sCx, sTopC)),
+        ((sCx, sTopC), (sCx - (sCx - sTopL) * K, sTopC), (sTopL, sTopC - (sTopC - sTopCY) * (1 - K)), (sTopL, sTopCY)),
+        ((sTopL, sTopCY), (sTopL, sMidY + 34), (sBotR, sMidY - 34), (sBotR, sBotCY)),
+        ((sBotR, sBotCY), (sBotR, sBotC + (sBotCY - sBotC) * (1 - K)), (sCx + (sBotR - sCx) * K, sBotC), (sCx, sBotC)),
+        ((sCx, sBotC), (sCx - (sCx - sBotL) * K, sBotC), (sBotL, sBotC + (132 - sBotC) * (1 - K)), (sBotL, 132)),
+    ]
+    s_outer = stroke_spine_ccw(sSegs, lambda nx, ny: (H * 0.50) * (1 - abs(nx)) + (S * 0.48) * abs(nx), steps=5)
+    glyphs["s"] = (0x0073, 506, [s_outer])
 
     # 11. r (adv 368, épaule fluide, terminal 90° propre)
     rL, rIn = 62, 62 + S
@@ -555,20 +578,23 @@ def build_pilots():
     ], ccw=True)
     glyphs["two"] = (0x0032, 620, [t2_outer])
 
-    # 15. four (4 — tabulaire 620, diagonale calibrée)
-    f4L = 392
+    # 15. four (4 — tabulaire 620, barre rehaussée + diagonale fine et nette)
+    f4L = 390
     f4R = f4L + CS
-    f4BarTop = 248
+    f4BarTop = 264
     f4BarBot = f4BarTop - CH
     glyphs["four"] = (0x0034, 620, [
         make_poly([
-            (360, CAP), (f4R, CAP), (f4R, f4BarTop), (570, f4BarTop), (570, f4BarBot),
-            (f4R, f4BarBot), (f4R, 0), (f4L, 0), (f4L, f4BarBot), (48, f4BarBot), (48, f4BarTop),
+            (374, CAP), (f4R, CAP), (f4R, f4BarTop), (566, f4BarTop), (566, f4BarBot),
+            (f4R, f4BarBot), (f4R, 0), (f4L, 0), (f4L, f4BarBot), (54, f4BarBot), (54, f4BarTop),
         ], ccw=True),
         make_poly([
-            (f4L, CAP - 140), (150, f4BarTop), (f4L, f4BarTop),
+            (f4L, CAP - 124), (154, f4BarTop), (f4L, f4BarTop),
         ], ccw=False),
     ])
+
+    # nbspace (U+00A0 — requis par FontBakery whitespace_glyphs)
+    glyphs["uni00A0"] = (0x00A0, 260, [])
 
     # 16. seven (7 — tabulaire 620, barre d'État + diagonale tendue)
     s7End = 556
