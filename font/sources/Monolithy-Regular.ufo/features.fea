@@ -1,0 +1,60 @@
+# Monolithy — OpenType Features (GPOS kerning + GSUB)
+languagesystem DFLT dflt;
+languagesystem latn dflt;
+languagesystem latn FRA ;
+
+@KERN_ROUND_L = [O C G Q D];
+@KERN_ROUND_R = [O C G Q];
+@KERN_round_l = [o c e d q];
+@KERN_round_r = [o c e b p];
+
+feature kern {
+    # Capitales diagonales critiques
+    pos A V -54;
+    pos A W -44;
+    pos A Y -58;
+    pos A T -48;
+    pos V A -54;
+    pos W A -44;
+    pos Y A -58;
+    pos T A -48;
+    pos L T -46;
+    pos L V -48;
+    pos L Y -54;
+    pos F A -46;
+    pos P A -48;
+
+    # Capitales -> minuscules
+    pos T @KERN_round_l -38;
+    pos T a -36;
+    pos T r -28;
+    pos T u -24;
+    pos V @KERN_round_l -34;
+    pos V a -32;
+    pos W @KERN_round_l -28;
+    pos Y @KERN_round_l -42;
+    pos Y a -38;
+    pos F @KERN_round_l -24;
+    pos F a -22;
+    pos P @KERN_round_l -16;
+    pos P a -18;
+
+    # Minuscules critiques
+    pos f a -14;
+    pos f @KERN_round_l -12;
+    pos r @KERN_round_l -12;
+    pos r a -10;
+    pos r period -48;
+    pos r comma -48;
+    pos v period -46;
+    pos v comma -46;
+    pos w period -38;
+    pos y period -48;
+    pos f period -26;
+    pos F period -56;
+    pos P period -64;
+    pos T period -52;
+    pos V period -56;
+    pos Y period -58;
+
+} kern;
