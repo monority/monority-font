@@ -37,7 +37,7 @@ const html = `<!doctype html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MONOLITHY — Section (Calm 10° / Severe 22° · 300 → 700)</title>
+  <title>MONOLITHY — Section (Calm 16° / Severe 24° · 300 → 700)</title>
   <style>
 ${fontFacesCss}
     :root {
@@ -133,9 +133,9 @@ ${fontFacesCss}
 <body>
   <header>
     <div>
-      <div class="kicker">MONOLITHY · PHASE 1 · CONCEPT « SECTION »</div>
-      <h1 class="severe">MONOLITHY (Calm 10° / Severe 22°)</h1>
-      <p class="sub">4 masters + 6 instances interpolées (300 → 700) · 122 glyphes par instance · 1 220 glyphes validés</p>
+      <div class="kicker">MONOLITHY · PHASE 2 · MOTEUR UNIFIÉ « SECTION »</div>
+      <h1 class="severe">MONOLITHY (Base 16° / Display 24°)</h1>
+      <p class="sub">4 masters + 6 instances interpolées (300 → 700) · 122 glyphes unifiés · contraste 0.82 × S · accents synchronisés</p>
     </div>
     <div class="controls">
       <input id="liveText" type="text" value="MONOLITHY — Architecture &amp; Systèmes 2026" />
@@ -145,19 +145,19 @@ ${fontFacesCss}
   </header>
 
   <section class="card">
-    <h2>Duo Axe Cut : Calm (texte / UI) vs Severe (display / marque) <span>10° vs 22° · entailles fines H R e G 0</span></h2>
+    <h2>Duo Axe Cut : Monolithy Base (16°) vs Display (24°) <span>Squircle 0.75 / 0.80 · entailles asymétriques non-pochoir</span></h2>
     <div class="hero-pair">
       <div class="pole-box calm">
-        <div class="pole-tag">Monolithy · Calm (10° · squircle 0.71 · texte &amp; UI)</div>
+        <div class="pole-tag">Monolithy · Base (16° · squircle 0.75 · contraste 0.82)</div>
         <div class="big-word">MONOLITHY</div>
-        <div class="med-word">MONORITY · Section 2026</div>
-        <div class="pilot-strip">H O n o a e s R G M 1 7 &amp; @</div>
+        <div class="med-word">MONORITY · Systèmes 2026</div>
+        <div class="pilot-strip">H O n m u a e é g k R G M 0 1 7</div>
       </div>
       <div class="pole-box severe">
-        <div class="pole-tag">Monolithy Display · Severe (22° · squircle 0.77 · entailles fines)</div>
+        <div class="pole-tag">Monolithy Display · Severe (24° · squircle 0.80 · entailles asymétriques)</div>
         <div class="big-word">MONOLITHY</div>
-        <div class="med-word">MONORITY · Section 2026</div>
-        <div class="pilot-strip">H O n o a e s R G M 1 7 &amp; @</div>
+        <div class="med-word">MONORITY · Systèmes 2026</div>
+        <div class="pilot-strip">H O n m u a e é g k R G M 0 1 7</div>
       </div>
     </div>
   </section>
