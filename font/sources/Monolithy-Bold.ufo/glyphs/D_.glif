@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="D" format="2">
+  <advance width="745"/>
+  <unicode hex="0044"/>
+  <outline>
+    <contour>
+      <point x="68" y="716" type="line"/>
+      <point x="68" y="0" type="line"/>
+      <point x="377" y="0" type="line"/>
+      <point x="589" y="0"/>
+      <point x="689" y="115"/>
+      <point x="689" y="358" type="curve"/>
+      <point x="689" y="601"/>
+      <point x="589" y="716"/>
+      <point x="377" y="716" type="curve"/>
+    </contour>
+    <contour>
+      <point x="226" y="582" type="line"/>
+      <point x="373" y="582" type="line"/>
+      <point x="477" y="582"/>
+      <point x="531" y="506"/>
+      <point x="531" y="358" type="curve"/>
+      <point x="531" y="210"/>
+      <point x="477" y="134"/>
+      <point x="373" y="134" type="curve"/>
+      <point x="226" y="134" type="line"/>
+    </contour>
+  </outline>
+</glyph>

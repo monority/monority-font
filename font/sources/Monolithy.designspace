@@ -1,7 +1,11 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <designspace format="5.0">
   <axes>
-    <axis tag="wght" name="Weight" minimum="400" maximum="700" default="400"/>
+    <axis tag="wght" name="Weight" minimum="400" maximum="700" default="400">
+      <labelnames>
+        <labelname xml:lang="en">Weight</labelname>
+      </labelnames>
+    </axis>
   </axes>
   <sources>
     <source filename="Monolithy-Regular.ufo" name="Monolithy Regular" familyname="Monolithy" stylename="Regular">
@@ -9,12 +13,24 @@
         <dimension name="Weight" xvalue="400"/>
       </location>
     </source>
+    <source filename="Monolithy-Bold.ufo" name="Monolithy Bold" familyname="Monolithy" stylename="Bold">
+      <location>
+        <dimension name="Weight" xvalue="700"/>
+      </location>
+    </source>
   </sources>
   <instances>
-    <instance familyname="Monolithy" stylename="Regular" filename="../build/Monolithy-Regular.ufo">
-      <location>
-        <dimension name="Weight" xvalue="400"/>
-      </location>
+    <instance familyname="Monolithy" stylename="Regular" filename="../build/instances/Monolithy-Regular.ufo">
+      <location><dimension name="Weight" xvalue="400"/></location>
+    </instance>
+    <instance familyname="Monolithy" stylename="Medium" filename="../build/instances/Monolithy-Medium.ufo">
+      <location><dimension name="Weight" xvalue="500"/></location>
+    </instance>
+    <instance familyname="Monolithy" stylename="SemiBold" filename="../build/instances/Monolithy-SemiBold.ufo">
+      <location><dimension name="Weight" xvalue="600"/></location>
+    </instance>
+    <instance familyname="Monolithy" stylename="Bold" filename="../build/instances/Monolithy-Bold.ufo">
+      <location><dimension name="Weight" xvalue="700"/></location>
     </instance>
   </instances>
 </designspace>

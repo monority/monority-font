@@ -5,31 +5,31 @@
   <outline>
     <contour>
       <point x="366" y="732" type="curve"/>
-      <point x="158" y="732"/>
-      <point x="46" y="601"/>
+      <point x="152" y="732"/>
+      <point x="46" y="609"/>
       <point x="46" y="358" type="curve"/>
-      <point x="46" y="115"/>
-      <point x="158" y="-16"/>
+      <point x="46" y="107"/>
+      <point x="152" y="-16"/>
       <point x="366" y="-16" type="curve"/>
-      <point x="574" y="-16"/>
-      <point x="686" y="115"/>
+      <point x="580" y="-16"/>
+      <point x="686" y="107"/>
       <point x="686" y="358" type="curve"/>
-      <point x="686" y="601"/>
-      <point x="574" y="732"/>
+      <point x="686" y="609"/>
+      <point x="580" y="732"/>
     </contour>
     <contour>
       <point x="366" y="652" type="curve"/>
-      <point x="510" y="652"/>
-      <point x="594" y="543"/>
+      <point x="514" y="652"/>
+      <point x="594" y="549"/>
       <point x="594" y="358" type="curve"/>
-      <point x="594" y="173"/>
-      <point x="510" y="64"/>
+      <point x="594" y="167"/>
+      <point x="514" y="64"/>
       <point x="366" y="64" type="curve"/>
-      <point x="222" y="64"/>
-      <point x="138" y="173"/>
+      <point x="218" y="64"/>
+      <point x="138" y="167"/>
       <point x="138" y="358" type="curve"/>
-      <point x="138" y="543"/>
-      <point x="222" y="652"/>
+      <point x="138" y="549"/>
+      <point x="218" y="652"/>
     </contour>
   </outline>
 </glyph>

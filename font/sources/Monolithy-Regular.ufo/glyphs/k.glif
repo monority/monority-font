@@ -1,18 +1,18 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="k" format="2">
-  <advance width="510"/>
+  <advance width="516"/>
   <unicode hex="006B"/>
   <outline>
     <contour>
       <point x="58" y="0" type="line"/>
       <point x="144" y="0" type="line"/>
       <point x="144" y="163" type="line"/>
-      <point x="206" y="258" type="line"/>
-      <point x="373" y="0" type="line"/>
-      <point x="478" y="0" type="line"/>
-      <point x="271" y="300" type="line"/>
-      <point x="472" y="528" type="line"/>
-      <point x="367" y="528" type="line"/>
+      <point x="209" y="258" type="line"/>
+      <point x="381" y="0" type="line"/>
+      <point x="484" y="0" type="line"/>
+      <point x="273" y="300" type="line"/>
+      <point x="478" y="528" type="line"/>
+      <point x="375" y="528" type="line"/>
       <point x="144" y="245" type="line"/>
       <point x="144" y="752" type="line"/>
       <point x="58" y="752" type="line"/>
