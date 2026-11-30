@@ -1,25 +1,25 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="J" format="2">
-  <advance width="520"/>
+  <advance width="510"/>
   <unicode hex="004A"/>
   <outline>
     <contour>
-      <point x="364" y="716" type="line"/>
-      <point x="364" y="200" type="line"/>
-      <point x="364" y="108"/>
-      <point x="336" y="70"/>
-      <point x="248" y="70" type="curve"/>
-      <point x="168" y="70"/>
-      <point x="148" y="102"/>
-      <point x="140" y="174" type="curve"/>
-      <point x="48" y="174" type="line"/>
-      <point x="54" y="58"/>
-      <point x="122" y="-16"/>
-      <point x="248" y="-16" type="curve"/>
-      <point x="380" y="-16"/>
-      <point x="456" y="56"/>
-      <point x="456" y="198" type="curve"/>
-      <point x="456" y="716" type="line"/>
+      <point x="334" y="712" type="line"/>
+      <point x="334" y="200" type="line"/>
+      <point x="334" y="108"/>
+      <point x="290" y="70"/>
+      <point x="232" y="70" type="curve" smooth="yes"/>
+      <point x="174" y="70"/>
+      <point x="130" y="102"/>
+      <point x="130" y="174" type="curve" smooth="yes"/>
+      <point x="38" y="174" type="line"/>
+      <point x="38" y="58"/>
+      <point x="113" y="-14"/>
+      <point x="232" y="-14" type="curve" smooth="yes"/>
+      <point x="351" y="-14"/>
+      <point x="426" y="58"/>
+      <point x="426" y="198" type="curve" smooth="yes"/>
+      <point x="426" y="712" type="line"/>
     </contour>
   </outline>
 </glyph>
