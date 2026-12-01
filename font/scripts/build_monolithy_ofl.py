@@ -29,11 +29,14 @@ VAR_DIR = BUILD_DIR / "variable"
 TTF_DIR = BUILD_DIR / "ttf"
 WOFF2_DIR = BUILD_DIR / "woff2"
 
-# Paramètres officiels Monolithy v1.0.0-beta.2 (Monolith Brutal aéré pour UI)
+# Paramètres officiels Monolithy v1.0.0-beta.3 (Harmonisation optique complète)
 X_SCALE = 0.95
-TRACK_ADJUST = 14
-SUPERELLIPSE_TENSION = 0.34
-BAKED_FEATURES = ["ss01", "ss03", "ss04", "ss05", "ss06", "ss07", "ss09"]
+TRACK_ADJUST = 8       # +4u par côté sur glyphes standards (+2u sur glyphes étroits < 320u)
+SUPERELLIPSE_TENSION = 0.22
+# ss01 (a sans queue), ss04 (R droit), ss06 (G géo), ss07 (flèches acérées)
+# + zero.ss09 uniquement (0 barré technique ; on garde I droit + l à pied géo + 1 équilibré pour 0 outlier de largeur)
+BAKED_FEATURES = ["ss01", "ss04", "ss06", "ss07"]
+EXTRA_BAKED_GLYPHS = {"zero": "zero.ss09"}
 
 STATIC_WEIGHTS = [
     (400, "Regular"),
@@ -58,6 +61,10 @@ def collect_feature_mapping(font: TTFont, feature_tags: list[str]) -> dict[str, 
                 for st in lk.SubTable:
                     if hasattr(st, "mapping") and st.mapping:
                         mapping.update(st.mapping)
+    gorder = set(font.getGlyphOrder())
+    for base_g, alt_g in EXTRA_BAKED_GLYPHS.items():
+        if base_g in gorder and alt_g in gorder:
+            mapping[base_g] = alt_g
     return mapping
 
 
@@ -205,8 +212,13 @@ def scale_horizontal_vf(font: TTFont, sx: float, track: int):
     for gname in font.getGlyphOrder():
         g = glyf[gname]
         aw, lsb = hmtx[gname]
-        # Ne pas appliquer le tracking négatif sur les glyphes à chasse nulle (accents combinants)
-        trk = track if aw > 0 else 0
+        # Tracking proportionnel : 0 sur combinants, moitié sur glyphes étroits (i, l, I, ponctuation)
+        if aw <= 0:
+            trk = 0
+        elif aw < 320:
+            trk = track // 2
+        else:
+            trk = track
         new_aw = max(0, int(round(aw * sx + trk)))
         dx_shift = trk // 2
         if g.isComposite():
