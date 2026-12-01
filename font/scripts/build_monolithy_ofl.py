@@ -29,9 +29,9 @@ VAR_DIR = BUILD_DIR / "variable"
 TTF_DIR = BUILD_DIR / "ttf"
 WOFF2_DIR = BUILD_DIR / "woff2"
 
-# Paramètres officiels Monolithy 1.0 (X3 Monolith Brutal harmonisé)
-X_SCALE = 0.93
-TRACK_ADJUST = -4
+# Paramètres officiels Monolithy v1.0.0-beta.2 (Monolith Brutal aéré pour UI)
+X_SCALE = 0.95
+TRACK_ADJUST = 14
 SUPERELLIPSE_TENSION = 0.34
 BAKED_FEATURES = ["ss01", "ss03", "ss04", "ss05", "ss06", "ss07", "ss09"]
 
