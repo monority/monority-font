@@ -1,0 +1,14 @@
+/* Monolithy v1.0.0-beta.3 — SIL Open Font License 1.1 (derived from Geist) */
+@font-face {
+  font-family: 'Monolithy';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src:
+    url('./Monolithy-VF-latin.woff2') format('woff2'),
+    url('./Monolithy-VF.woff2') format('woff2');
+}
+
+:root {
+  --font-monolithy: 'Monolithy', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}

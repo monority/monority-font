@@ -1,11 +1,17 @@
 {
-  "name": "monority-type-foundation",
+  "name": "monority-font",
   "version": "1.0.0-beta.3",
+  "description": "Monolithy — Architectural neo-grotesk variable typeface (wght 100–900, 975 glyphs, full French L1/L2, SIL OFL 1.1) by Monority Studio.",
+  "license": "OFL-1.1",
+  "homepage": "https://font.monority.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/monority/monority-font.git"
+  },
   "private": true,
   "type": "module",
   "scripts": {
     "build": "bash font/scripts/build.sh",
-    "qa": "bash font/scripts/qa.sh",
-    "fontra": "fontra --host 0.0.0.0 --http-port 5175 filesystem font/sources"
+    "qa": "bash font/scripts/qa.sh"
   }
 }
