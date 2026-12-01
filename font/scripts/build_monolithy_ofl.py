@@ -1,15 +1,19 @@
 #!/opt/fonts/build/bin/python3
 """
-Monolithy — Pipeline Industriel SIL OFL 1.1 (dérivation Geist -> Monolithy, wght 100..900)
+Monolithy 1.0 — Pipeline Industriel SIL OFL 1.1 (Direction X3 : Monolith Brutal)
 - Source upstream : font/sources/upstream/Geist-Variable.ttf (SIL OFL 1.1, 975 glyphes, wght 100..900)
-- Signature Monolithy gravée par défaut dans la table cmap (tout en préservant 100 % des courbes,
-  deltas gvar 100..900, kerning GPOS, accents français mark/mkmk et hinting de calibre fonderie) :
-    * ss01 : 'a' sans queue (plus architectural / futuriste, y compris à â ä á)
-    * ss04 : 'R' jambe droite géométrique
-    * ss06 : 'G' géométrique sans éperon
-    * ss07 : flèches UI acérées
-    * ss09 : chiffres techniques (0 / 1)
-- Renommage propre SIL OFL 1.1 (name, fvar, OS/2.achVendID = 'MNRT')
+- Identité Monolithy gravée et harmonisée :
+    * Proportions monolithiques verticales : -7 % largeur (x_scale = 0.93) + tracking UI calibré (-4u)
+    * Tension superelliptique (+34 %) : courbes équarries sur tangentes H/V strictes (continuité C1 préservée)
+    * Variantes gravées par défaut dans cmap :
+        - ss01 : 'a' sans queue (y compris à â ä á)
+        - ss03 : 'l' technique (zéro confusion I/l/1)
+        - ss04 : 'R' jambe droite géométrique
+        - ss05 : 'I' technique à barres
+        - ss06 : 'G' géométrique sans éperon
+        - ss07 : flèches UI acérées (→ ← ↑ ↓ ↗ ↘)
+        - ss09 : chiffres techniques (0 barré, 1 net)
+    * Harmonisation complète : glyf + gvar + hmtx + kerning GPOS mis à l'échelle exactement (0.93)
 - Génère :
     * font/build/variable/Monolithy-VF.ttf + font/build/woff2/Monolithy-VF.woff2 (100..900)
     * 5 instances statiques (400 Regular, 500 Medium, 600 SemiBold, 700 Bold, 800 ExtraBold)
@@ -25,8 +29,11 @@ VAR_DIR = BUILD_DIR / "variable"
 TTF_DIR = BUILD_DIR / "ttf"
 WOFF2_DIR = BUILD_DIR / "woff2"
 
-# Stylistic sets gravés par défaut dans Monolithy
-BAKED_FEATURES = ["ss01", "ss04", "ss06", "ss07", "ss09"]
+# Paramètres officiels Monolithy 1.0 (X3 Monolith Brutal harmonisé)
+X_SCALE = 0.93
+TRACK_ADJUST = -4
+SUPERELLIPSE_TENSION = 0.34
+BAKED_FEATURES = ["ss01", "ss03", "ss04", "ss05", "ss06", "ss07", "ss09"]
 
 STATIC_WEIGHTS = [
     (400, "Regular"),
@@ -38,7 +45,6 @@ STATIC_WEIGHTS = [
 
 
 def collect_feature_mapping(font: TTFont, feature_tags: list[str]) -> dict[str, str]:
-    """Extrait le mapping glyph -> alt_glyph des SingleSubst lookups pour les features choisies."""
     mapping = {}
     if "GSUB" not in font:
         return mapping
@@ -56,7 +62,6 @@ def collect_feature_mapping(font: TTFont, feature_tags: list[str]) -> dict[str, 
 
 
 def bake_features_into_cmap(font: TTFont, mapping: dict[str, str]) -> int:
-    """Remplace les glyphes par défaut dans toutes les subtables cmap par leurs variantes Monolithy."""
     replaced = 0
     for table in font["cmap"].tables:
         if not hasattr(table, "cmap"):
@@ -68,8 +73,154 @@ def bake_features_into_cmap(font: TTFont, mapping: dict[str, str]) -> int:
     return replaced
 
 
+def apply_superellipse_tension(font: TTFont, tension: float):
+    """
+    Équarrit subtilement les courbes quadratiques TrueType en étirant uniquement
+    les poignées off-curve alignées sur une tangente horizontale ou verticale (C1 préservée).
+    """
+    if tension <= 0:
+        return
+    glyf = font["glyf"]
+    for gname in font.getGlyphOrder():
+        g = glyf[gname]
+        if g.isComposite() or g.numberOfContours <= 0:
+            continue
+        coords = g.coordinates
+        flags = g.flags
+        start = 0
+        for end in g.endPtsOfContours:
+            n = end - start + 1
+            if n < 4:
+                start = end + 1
+                continue
+            orig = [coords[start + i] for i in range(n)]
+            is_on = [bool(flags[start + i] & 1) for i in range(n)]
+            new_pts = list(orig)
+
+            for i in range(n):
+                if is_on[i]:
+                    continue
+                ip = (i - 1) % n
+                inext = (i + 1) % n
+                qx, qy = orig[i]
+                px, py = orig[ip]
+                nx, ny = orig[inext]
+                new_x, new_y = qx, qy
+
+                if is_on[ip] and abs(qy - py) <= 2 and abs(qx - px) > 4:
+                    tx = px + (qx - px) * (1.0 + tension)
+                    if (nx - px) * (qx - px) > 0:
+                        lim = px + (nx - px) * 0.92
+                        tx = min(tx, lim) if qx > px else max(tx, lim)
+                    new_x = int(round(tx))
+                elif is_on[ip] and abs(qx - px) <= 2 and abs(qy - py) > 4:
+                    ty = py + (qy - py) * (1.0 + tension)
+                    if (ny - py) * (qy - py) > 0:
+                        lim = py + (ny - py) * 0.92
+                        ty = min(ty, lim) if qy > py else max(ty, lim)
+                    new_y = int(round(ty))
+
+                if is_on[inext] and abs(qy - ny) <= 2 and abs(qx - nx) > 4:
+                    tx = nx + (qx - nx) * (1.0 + tension)
+                    if (px - nx) * (qx - nx) > 0:
+                        lim = nx + (px - nx) * 0.92
+                        tx = min(tx, lim) if qx > nx else max(tx, lim)
+                    new_x = int(round(tx))
+                elif is_on[inext] and abs(qx - nx) <= 2 and abs(qy - ny) > 4:
+                    ty = ny + (qy - ny) * (1.0 + tension)
+                    if (py - ny) * (qy - ny) > 0:
+                        lim = ny + (py - ny) * 0.92
+                        ty = min(ty, lim) if qy > ny else max(ty, lim)
+                    new_y = int(round(ty))
+
+                new_pts[i] = (new_x, new_y)
+
+            for i in range(n):
+                coords[start + i] = new_pts[i]
+            start = end + 1
+
+
+def scale_gpos_x(font: TTFont, sx: float):
+    """Met à l'échelle XAdvance / XPlacement dans les tables GPOS (PairPos kerning & Mark anchors)."""
+    if "GPOS" not in font or abs(sx - 1.0) < 1e-4:
+        return
+    gpos = font["GPOS"].table
+    if not gpos.LookupList:
+        return
+    for lk in gpos.LookupList.Lookup:
+        for st in lk.SubTable:
+            # PairPos Format 1 (paires individuelles)
+            if getattr(st, "LookupType", None) == 2 or hasattr(st, "PairSet") or hasattr(st, "Class1Record"):
+                if hasattr(st, "PairSet") and st.PairSet:
+                    for ps in st.PairSet:
+                        for pvr in ps.PairValueRecord:
+                            if pvr.Value1 and getattr(pvr.Value1, "XAdvance", None):
+                                pvr.Value1.XAdvance = int(round(pvr.Value1.XAdvance * sx))
+                            if pvr.Value1 and getattr(pvr.Value1, "XPlacement", None):
+                                pvr.Value1.XPlacement = int(round(pvr.Value1.XPlacement * sx))
+                if hasattr(st, "Class1Record") and st.Class1Record:
+                    for c1 in st.Class1Record:
+                        for c2 in c1.Class2Record:
+                            if c2.Value1 and getattr(c2.Value1, "XAdvance", None):
+                                c2.Value1.XAdvance = int(round(c2.Value1.XAdvance * sx))
+                            if c2.Value1 and getattr(c2.Value1, "XPlacement", None):
+                                c2.Value1.XPlacement = int(round(c2.Value1.XPlacement * sx))
+            # MarkBasePos / MarkMarkPos anchors (garde les accents français parfaitement centrés !)
+            if hasattr(st, "MarkArray") and st.MarkArray:
+                for mr in st.MarkArray.MarkRecord:
+                    if mr.MarkAnchor and hasattr(mr.MarkAnchor, "XCoordinate"):
+                        mr.MarkAnchor.XCoordinate = int(round(mr.MarkAnchor.XCoordinate * sx))
+            if hasattr(st, "BaseArray") and st.BaseArray:
+                for br in st.BaseArray.BaseRecord:
+                    for anc in br.BaseAnchor:
+                        if anc and hasattr(anc, "XCoordinate"):
+                            anc.XCoordinate = int(round(anc.XCoordinate * sx))
+            if hasattr(st, "Mark2Array") and st.Mark2Array:
+                for m2r in st.Mark2Array.Mark2Record:
+                    for anc in m2r.Mark2Anchor:
+                        if anc and hasattr(anc, "XCoordinate"):
+                            anc.XCoordinate = int(round(anc.XCoordinate * sx))
+
+
+def scale_horizontal_vf(font: TTFont, sx: float, track: int):
+    """Scaling horizontal harmonisé sur glyf, gvar, hmtx, GPOS (kerning + ancres accents) et OS/2."""
+    if abs(sx - 1.0) < 1e-4 and track == 0:
+        return
+    glyf = font["glyf"]
+    hmtx = font["hmtx"].metrics
+    for gname in font.getGlyphOrder():
+        g = glyf[gname]
+        aw, lsb = hmtx[gname]
+        # Ne pas appliquer le tracking négatif sur les glyphes à chasse nulle (accents combinants)
+        trk = track if aw > 0 else 0
+        new_aw = max(0, int(round(aw * sx + trk)))
+        dx_shift = trk // 2
+        if g.isComposite():
+            for comp in g.components:
+                if hasattr(comp, "x"):
+                    comp.x = int(round(comp.x * sx + dx_shift))
+        elif g.numberOfContours > 0:
+            coords = g.coordinates
+            for i in range(len(coords)):
+                x, y = coords[i]
+                coords[i] = (int(round(x * sx + dx_shift)), y)
+        hmtx[gname] = (new_aw, int(round(lsb * sx + dx_shift)))
+
+    if "gvar" in font:
+        gvar = font["gvar"]
+        for _gname, variations in gvar.variations.items():
+            for var in variations:
+                for i, delta in enumerate(var.coordinates):
+                    if delta is not None:
+                        dx, dy = delta
+                        var.coordinates[i] = (int(round(dx * sx)), dy)
+
+    scale_gpos_x(font, sx)
+    if "HVAR" in font:
+        del font["HVAR"]
+
+
 def rename_font(font: TTFont, style_name: str | None = None):
-    """Met à jour proprement la table name, fvar et OS/2 en Monolithy (conforme SIL OFL 1.1)."""
     name_tbl = font["name"]
     ps_family = "Monolithy"
     full_name = f"Monolithy {style_name}" if style_name and style_name != "Regular" else "Monolithy"
@@ -80,7 +231,6 @@ def rename_font(font: TTFont, style_name: str | None = None):
         "(Copyright 2024 The Geist Project Authors, SIL Open Font License 1.1)."
     )
 
-    # Remplace 'Geist' par 'Monolithy' dans tous les name records existants (y compris fvar instance names)
     for rec in name_tbl.names:
         try:
             txt = rec.toUnicode()
@@ -132,6 +282,8 @@ def main():
     vf = TTFont(UPSTREAM)
     mapping = collect_feature_mapping(vf, BAKED_FEATURES)
     n_baked = bake_features_into_cmap(vf, mapping)
+    apply_superellipse_tension(vf, SUPERELLIPSE_TENSION)
+    scale_horizontal_vf(vf, X_SCALE, TRACK_ADJUST)
     rename_font(vf, style_name=None)
 
     vf_ttf = VAR_DIR / "Monolithy-VF.ttf"
@@ -139,9 +291,10 @@ def main():
     vf.save(vf_ttf)
     save_woff2(vf_ttf, vf_woff2)
     print(
-        f"[Monolithy OFL] VF générée : {vf_ttf.name} ({vf_ttf.stat().st_size // 1024} Ko) / "
+        f"[Monolithy 1.0 X3] VF générée : {vf_ttf.name} ({vf_ttf.stat().st_size // 1024} Ko) / "
         f"{vf_woff2.name} ({vf_woff2.stat().st_size // 1024} Ko) · "
-        f"{len(vf.getGlyphOrder())} glyphes · {len(mapping)} variantes gravées ({', '.join(BAKED_FEATURES)}, {n_baked} entrées cmap)"
+        f"{len(vf.getGlyphOrder())} glyphes · xScale={X_SCALE} · tension=+{int(SUPERELLIPSE_TENSION*100)}% · "
+        f"track={TRACK_ADJUST}u · {len(mapping)} variantes gravées ({n_baked} cmap)"
     )
 
     # 2. Instances statiques (400 / 500 / 600 / 700 / 800)
