@@ -70,6 +70,19 @@ def bake_features_into_cmap(font: TTFont, mapping: dict[str, str]) -> int:
             if gname in mapping:
                 table.cmap[cp] = mapping[gname]
                 replaced += 1
+    # Met à jour les lookups GSUB tnum pour que zero.ss09 / one.ss09 basculent bien vers zero.tf / one.tf en tabular-nums
+    if "GSUB" in font:
+        gsub = font["GSUB"].table
+        for fr in gsub.FeatureList.FeatureRecord:
+            if fr.FeatureTag != "tnum":
+                continue
+            for li in fr.Feature.LookupListIndex:
+                lk = gsub.LookupList.Lookup[li]
+                for st in lk.SubTable:
+                    if hasattr(st, "mapping") and st.mapping:
+                        for base_g, alt_g in mapping.items():
+                            if base_g in st.mapping and alt_g not in st.mapping:
+                                st.mapping[alt_g] = st.mapping[base_g]
     return replaced
 
 
@@ -264,6 +277,76 @@ def rename_font(font: TTFont, style_name: str | None = None):
 
     if "OS/2" in font:
         font["OS/2"].achVendID = "MNRT"
+    if "head" in font:
+        font["head"].fontRevision = 1.0
+
+    # Pour la Variable Font, l'instance par défaut (wght=400 Regular) doit avoir le même PostScript name que nameID 6 ('Monolithy')
+    if style_name is None and "fvar" in font:
+        default_w = next((a.defaultValue for a in font["fvar"].axes if a.axisTag == "wght"), 400.0)
+        for inst in font["fvar"].instances:
+            if inst.coordinates.get("wght") == default_w and inst.postscriptNameID != 0xFFFF:
+                for rec in name_tbl.names:
+                    if rec.nameID == inst.postscriptNameID:
+                        rec.string = ps_name.encode(rec.getEncoding())
+
+
+def build_web_latin_subset(vf_ttf: Path, out_woff2: Path):
+    """Génère un sous-ensemble web ultra-rapide (Latin + Français L1/L2 + ponctuation + flèches + symboles UI)."""
+    from fontTools.subset import Subsetter, Options
+
+    opts = Options()
+    # Les variantes Monolithy (ss01/03/04/05/06/07/09) sont déjà gravées dans cmap :
+    # on ne garde que les features utiles en prod web pour un payload ultra-léger (~25 Ko).
+    opts.layout_features = ["kern", "mark", "mkmk", "tnum", "pnum", "case", "liga", "ccmp", "frac", "locl"]
+    opts.name_IDs = ["*"]
+    opts.name_legacy = True
+    opts.name_languages = ["*"]
+    opts.glyph_names = False
+    opts.flavor = "woff2"
+    opts.hinting = True
+    opts.desubroutinize = False
+
+    unicodes = set(range(0x0020, 0x007F))   # ASCII
+    unicodes |= set(range(0x00A0, 0x0100))  # Latin-1 Supplement (à â ä é è ê ë î ï ô ö ù û ü ÿ ç « » ° · …)
+    unicodes |= {0x0152, 0x0153, 0x0178}    # Œ œ Ÿ
+    unicodes |= set(range(0x2010, 0x2028))  # – — ‘ ’ “ ” • …
+    unicodes |= {0x2030, 0x2039, 0x203A, 0x20AC}  # ‰ ‹ › €
+    unicodes |= set(range(0x2190, 0x219A))  # ← ↑ → ↓ ↔ ↕ ↖ ↗ ↘ ↙
+    unicodes |= {0x2212, 0x2260, 0x2264, 0x2265, 0x00D7, 0x00F7}  # − ≠ ≤ ≥ × ÷
+
+    f = TTFont(vf_ttf)
+    subsetter = Subsetter(options=opts)
+    subsetter.populate(unicodes=unicodes)
+    subsetter.subset(f)
+    f.save(out_woff2)
+
+
+def write_release_files():
+    """Écrit monolithy.css prêt à l'emploi + copie officielle OFL.txt dans font/build/."""
+    css_dir = BUILD_DIR / "css"
+    css_dir.mkdir(parents=True, exist_ok=True)
+    css = """/* Monolithy 1.0 — SIL Open Font License 1.1 (derived from Geist) */
+@font-face {
+  font-family: 'Monolithy';
+  src: url('../woff2/Monolithy-VF-latin.woff2') format('woff2-variations'),
+       url('../woff2/Monolithy-VF.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-monolithy: 'Monolithy', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+"""
+    (css_dir / "monolithy.css").write_text(css, encoding="utf-8")
+    ofl_src = FONT_DIR / "sources" / "upstream" / "OFL-Geist.txt"
+    if ofl_src.exists():
+        header = (
+            "Monolithy (Copyright 2026 Monority Studio)\n"
+            "Derived from Geist (Copyright 2024 The Geist Project Authors) under SIL Open Font License 1.1.\n\n"
+        )
+        (BUILD_DIR / "OFL.txt").write_text(header + ofl_src.read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def save_woff2(ttf_path: Path, woff2_path: Path):
@@ -288,11 +371,15 @@ def main():
 
     vf_ttf = VAR_DIR / "Monolithy-VF.ttf"
     vf_woff2 = WOFF2_DIR / "Monolithy-VF.woff2"
+    vf_latin_woff2 = WOFF2_DIR / "Monolithy-VF-latin.woff2"
     vf.save(vf_ttf)
     save_woff2(vf_ttf, vf_woff2)
+    build_web_latin_subset(vf_ttf, vf_latin_woff2)
+    write_release_files()
     print(
         f"[Monolithy 1.0 X3] VF générée : {vf_ttf.name} ({vf_ttf.stat().st_size // 1024} Ko) / "
-        f"{vf_woff2.name} ({vf_woff2.stat().st_size // 1024} Ko) · "
+        f"{vf_woff2.name} ({vf_woff2.stat().st_size // 1024} Ko) / "
+        f"{vf_latin_woff2.name} ({vf_latin_woff2.stat().st_size // 1024} Ko) · "
         f"{len(vf.getGlyphOrder())} glyphes · xScale={X_SCALE} · tension=+{int(SUPERELLIPSE_TENSION*100)}% · "
         f"track={TRACK_ADJUST}u · {len(mapping)} variantes gravées ({n_baked} cmap)"
     )
