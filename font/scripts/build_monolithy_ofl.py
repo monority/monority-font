@@ -153,7 +153,7 @@ def apply_superellipse_tension(font: TTFont, tension: float):
             start = end + 1
 
 
-def scale_gpos_x(font: TTFont, sx: float):
+def scale_gpos_x(font: TTFont, sx: float, track: int = 0):
     """Met à l'échelle XAdvance / XPlacement dans les tables GPOS (PairPos kerning & Mark anchors)."""
     if "GPOS" not in font or abs(sx - 1.0) < 1e-4:
         return
@@ -187,7 +187,7 @@ def scale_gpos_x(font: TTFont, sx: float):
                 for br in st.BaseArray.BaseRecord:
                     for anc in br.BaseAnchor:
                         if anc and hasattr(anc, "XCoordinate"):
-                            anc.XCoordinate = int(round(anc.XCoordinate * sx))
+                            anc.XCoordinate = int(round(anc.XCoordinate * sx + track // 2))
             if hasattr(st, "Mark2Array") and st.Mark2Array:
                 for m2r in st.Mark2Array.Mark2Record:
                     for anc in m2r.Mark2Anchor:
@@ -201,6 +201,7 @@ def scale_horizontal_vf(font: TTFont, sx: float, track: int):
         return
     glyf = font["glyf"]
     hmtx = font["hmtx"].metrics
+    orig_aw = {gn: hmtx[gn][0] for gn in font.getGlyphOrder()}
     for gname in font.getGlyphOrder():
         g = glyf[gname]
         aw, lsb = hmtx[gname]
@@ -211,7 +212,10 @@ def scale_horizontal_vf(font: TTFont, sx: float, track: int):
         if g.isComposite():
             for comp in g.components:
                 if hasattr(comp, "x"):
-                    comp.x = int(round(comp.x * sx + dx_shift))
+                    # Si le composant a déjà reçu dx_shift (aw > 0), ne pas le décaler une 2e fois !
+                    comp_already_shifted = orig_aw.get(comp.glyphName, 0) > 0
+                    extra = 0 if comp_already_shifted else dx_shift
+                    comp.x = int(round(comp.x * sx + extra))
         elif g.numberOfContours > 0:
             coords = g.coordinates
             for i in range(len(coords)):
@@ -228,7 +232,7 @@ def scale_horizontal_vf(font: TTFont, sx: float, track: int):
                         dx, dy = delta
                         var.coordinates[i] = (int(round(dx * sx)), dy)
 
-    scale_gpos_x(font, sx)
+    scale_gpos_x(font, sx, track)
     if "HVAR" in font:
         del font["HVAR"]
 
